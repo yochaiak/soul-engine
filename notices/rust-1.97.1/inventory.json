@@ -1,0 +1,136 @@
+{
+  "scope": "Selected Wasm runtime evidence only. The broader toolchain copyright list includes components for other targets. No complete post-LTO component claim.",
+  "subject": {
+    "file": "soul_wasm.wasm",
+    "bytes": 20591,
+    "sha256": "eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7",
+    "target": "wasm32-unknown-unknown",
+    "profile": "release"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "rust_revision": "8bab26f4f68e0e26f0bb7960be334d5b520ea452",
+    "archives": [
+      {
+        "name": "rustc",
+        "role": "external compiler",
+        "target": "aarch64-apple-darwin",
+        "archive": "https://static.rust-lang.org/dist/2026-07-16/rustc-1.97.1-aarch64-apple-darwin.tar.xz",
+        "manifest_sha256": "6076cad38ccabaa24325f26a74080a363a2633a9cd34c473a8977255d8a593cb"
+      },
+      {
+        "name": "cargo",
+        "role": "external build tool",
+        "target": "aarch64-apple-darwin",
+        "archive": "https://static.rust-lang.org/dist/2026-07-16/cargo-1.97.1-aarch64-apple-darwin.tar.xz",
+        "manifest_sha256": "2d84a74e9558192a7de674aca6aa3ab7464bed2df97e0377156ddb7e09a0fd7a"
+      },
+      {
+        "name": "rust-docs",
+        "role": "source of notices",
+        "target": "aarch64-apple-darwin",
+        "archive": "https://static.rust-lang.org/dist/2026-07-16/rust-docs-1.97.1-aarch64-apple-darwin.tar.xz",
+        "manifest_sha256": "8a347916cb3030bc5c80bdcd599b8804285524b6c0f3ff01c1d7e4c36dd4d26f"
+      },
+      {
+        "name": "rust-src",
+        "role": "Rust standard library and compiler-builtins sources",
+        "target": "*",
+        "archive": "https://static.rust-lang.org/dist/2026-07-16/rust-src-1.97.1.tar.xz",
+        "manifest_sha256": "e9a1e616d04c6845895c827a178b9227f7c7199f3f4a80af81ab3aff7b80156b"
+      },
+      {
+        "name": "rust-std",
+        "role": "Wasm runtime input",
+        "target": "wasm32-unknown-unknown",
+        "archive": "https://static.rust-lang.org/dist/2026-07-16/rust-std-1.97.1-wasm32-unknown-unknown.tar.xz",
+        "manifest_sha256": "fa0edb6e9f34faae5735554d62d50875eded839dc707d0f1c01467a918d8453b"
+      }
+    ],
+    "archive_hash_source": "Installed toolchain lib/rustlib/multirust-channel-manifest.toml. Archive hashes were read from the manifest, not measured by independently downloading the archives."
+  },
+  "rust_library_lock_sha256": "02120dd57c4c5fd70c81fd92472681c8de5cc2dd78258276da37bb2253666061",
+  "runtime_components": [
+    {
+      "name": "Rust standard library",
+      "version": "1.97.1",
+      "source": "rust-src library/{core,alloc,std}",
+      "license": "Apache-2.0 OR MIT except as listed in COPYRIGHT-library.html",
+      "evidence": "Inline runtime and diagnostic paths in the Wasm artifact"
+    },
+    {
+      "name": "compiler_builtins",
+      "version": "0.1.160",
+      "license": "MIT AND Apache-2.0 WITH LLVM-exception AND (MIT OR Apache-2.0)",
+      "source": "rust-src library/compiler-builtins/compiler-builtins/src/int/shift.rs",
+      "evidence": "__ashlti3 and __lshrti3 from libcompiler_builtins in matching link map"
+    },
+    {
+      "name": "dlmalloc",
+      "version": "0.2.13",
+      "license": "MIT/Apache-2.0",
+      "source": "https://static.crates.io/crates/dlmalloc/dlmalloc-0.2.13.crate",
+      "archive_sha256_from_rust_library_lock": "9f5b01c17f85ee988d832c40e549a64bd89ab2c9f8d8a613bdf5122ae507e294",
+      "evidence": "Allocator routines in link map and allocator file path in emitted Wasm"
+    }
+  ],
+  "link_map": {
+    "rebuild_sha256": "eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7",
+    "method": "cargo rustc with release profile, both path prefixes remapped and -C link-arg=-Map=<scratch-file>",
+    "marker_line_counts": {
+      "dlmalloc": 12,
+      "__ashlti3": 2,
+      "__lshrti3": 2,
+      "libcompiler_builtins": 2,
+      "_3std": 64,
+      "_4core": 48,
+      "_5alloc": 22
+    },
+    "interpretation": "Line counts are diagnostic evidence. Multiple lines may refer to one symbol."
+  },
+  "upstream_texts": {
+    "COPYRIGHT-library.html": {
+      "source_path": "share/doc/rust/COPYRIGHT-library.html",
+      "sha256": "0a65bb747c49c7bb816cbc7188319bd6e4e8d08091c1190b8a3c0971c47968ed"
+    },
+    "compiler-builtins-LICENSE.txt": {
+      "source_path": "lib/rustlib/src/rust/library/compiler-builtins/LICENSE.txt",
+      "sha256": "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b"
+    },
+    "libm-LICENSE.txt": {
+      "source_path": "lib/rustlib/src/rust/library/compiler-builtins/libm/LICENSE.txt",
+      "sha256": "3823dda7cf046602f4b4e77ec8e227863dc4736037cc85bb33d9f19febe16bb7"
+    },
+    "licenses/Apache-2.0.txt": {
+      "source_path": "share/doc/rust/licenses/Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff"
+    },
+    "licenses/MIT.txt": {
+      "source_path": "share/doc/rust/licenses/MIT.txt",
+      "sha256": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0"
+    },
+    "licenses/Unicode-3.0.txt": {
+      "source_path": "share/doc/rust/licenses/Unicode-3.0.txt",
+      "sha256": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443"
+    },
+    "licenses/LLVM-exception.txt": {
+      "source_path": "share/doc/rust/licenses/LLVM-exception.txt",
+      "sha256": "e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e"
+    },
+    "licenses/BSD-2-Clause.txt": {
+      "source_path": "share/doc/rust/licenses/BSD-2-Clause.txt",
+      "sha256": "f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df"
+    },
+    "dlmalloc-0.2.13/LICENSE-APACHE.txt": {
+      "source_path": "share/doc/rust/COPYRIGHT-library.html",
+      "extraction": "dlmalloc-0.2.13 LICENSE-APACHE HTML preformatted text with character references decoded, outer whitespace normalized",
+      "sha256": "143368af9701a24ebaf89fe5310ad8116ca71e8e99f17415c0dd893f6a256ae4"
+    },
+    "dlmalloc-0.2.13/LICENSE-MIT.txt": {
+      "source_path": "share/doc/rust/COPYRIGHT-library.html",
+      "extraction": "dlmalloc-0.2.13 LICENSE-MIT HTML preformatted text with character references decoded, outer whitespace normalized",
+      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+    }
+  }
+}

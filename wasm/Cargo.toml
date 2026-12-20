@@ -1,0 +1,11 @@
+[package]
+name = "soul-wasm"
+edition = "2021"
+version = "0.1.0"
+license = "AGPL-3.0-only"
+publish = false
+
+[dependencies]
+soul-runtime = { path = "../core" }
+[lib]
+crate-type = ["cdylib"]

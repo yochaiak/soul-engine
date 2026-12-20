@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "transfer-receipt/1 envelope",
+  "description": "Envelope only. Use the independent Research verifier to check computations, timing fields and replay commitments.",
+  "type": "object",
+  "oneOf": [
+    {
+      "required": [
+        "schema",
+        "mode",
+        "revision",
+        "wasm",
+        "histories",
+        "profiles",
+        "packets",
+        "kind",
+        "from",
+        "obs",
+        "budget",
+        "commit",
+        "digest",
+        "scores",
+        "hidden",
+        "times",
+        "memory",
+        "arms",
+        "controls",
+        "answer",
+        "postChecks",
+        "selectedAt",
+        "sealedAt"
+      ],
+      "properties": {
+        "schema": {
+          "const": "transfer-receipt/1"
+        },
+        "mode": {
+          "const": "browser"
+        },
+        "budget": {
+          "enum": [
+            32,
+            64
+          ]
+        },
+        "kind": {
+          "enum": [
+            "match",
+            "reverse",
+            "ambiguous",
+            "invisible",
+            "unrelated"
+          ]
+        },
+        "from": {
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "wasm": {
+          "$ref": "#/$defs/sha"
+        },
+        "commit": {
+          "$ref": "#/$defs/sha"
+        },
+        "digest": {
+          "$ref": "#/$defs/sha"
+        },
+        "histories": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "array",
+            "minItems": 9,
+            "maxItems": 9,
+            "items": {
+              "type": "string",
+              "pattern": "^[01]{128}$"
+            }
+          }
+        },
+        "profiles": {
+          "$ref": "#/$defs/profiles"
+        },
+        "packets": {
+          "$ref": "#/$defs/profiles"
+        }
+      }
+    },
+    {
+      "required": [
+        "version",
+        "mode",
+        "revision",
+        "summary",
+        "cases"
+      ],
+      "properties": {
+        "version": {
+          "const": "transfer-receipt/1"
+        },
+        "mode": {
+          "enum": [
+            "formal",
+            "development",
+            "replay"
+          ]
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 1
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "profiles": {
+      "description": "Each is a big-endian four-byte field encoded as a JSON number in browser receipts.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "integer",
+        "minimum": 17238274,
+        "maximum": 17238398,
+        "multipleOf": 2
+      }
+    }
+  }
+}

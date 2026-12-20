@@ -1,0 +1,27 @@
+# Exact two-component relationships and reusable verified totals
+
+A complete scalar key correspondence is the preferred minimal relationship. If a complete scalar search finds no correspondence, a two-component relationship can be sought using the following necessary conditions.
+
+Suppose the projection onto (a,b) is injective on the N observed rows of each table and the tuple domains are equal under a correspondence between the columns. Their marginal scalar domains necessarily agree in physical equality type, range and distinct cardinality. Each component is complete, and the product of the number of distinct values of a and b is at least N. A constant component would make the other a complete scalar key; a unique component would itself be a scalar bijection. Both can therefore be excluded only after negative complete scalar matching.
+
+The engine uses these conditions to request distinct tuple cardinalities solely for potentially corresponding column pairs. A pair with N distinct tuples is eligible for an independent overlap check. Equality of exact tuple domains follows if the overlap count equals N and both have N distinct tuples. The learner requires a complete proof of all possible mappings before reporting uniqueness. A canonical left component order avoids double-counting the same mapping; both right component orders remain possible. Multiple true mappings establish ambiguity.
+
+The public `CompositeDiscovery` API has no allocation, source labels or raw key values. It accepts the same bounded scalar profiles as `Discovery`, after the caller has established a negative scalar correspondence. It gives the required tuple masks and accepts distinct tuple measurements, then proposes component mappings and requires independent overlap measurements. The mathematical capacity is eight columns per table. The desktop additionally withholds a unique conclusion when more than 64 possible complete overlap checks remain. No source rows are silently discarded or approximated. The state occupies at most 1,600 bytes and is separate from the existing scalar 32-byte state. The fixed-reference test enumerates complete three-row sets on a two-by-three domain and compares the candidate estimator with independently evaluated exact tuple equality.
+
+## Application proof and lifetime cost
+
+SOULDEX applies the algorithm to two complete locally authorized tables. The independent key/core proof remains the structural evidence; authored intent supplies the business meaning and exact currency. For each reconciliation, every joined key and exact integer amount is checked, and the signed/absolute differences and counts are independently reconciled against each source's complete subtotal.
+
+An independent subtotal is also reusable when the source version and all its measure semantics are identical, and its previously verified live-conversation evidence remains bound to the current grant. SOULDEX retains up to eight subtotal records in memory, requires a live verified prior receipt and checks current grants and versions before and after reuse. It always executes a fresh exact joined calculation. Any new source/amount/currency field combination needs a complete independent subtotal.
+
+A real native test used two 8,192-row tables, repeated key components, a same-range unique tuple decoy, shuffled rows, two amount fields on each table, and an amount exceeding 2^53. The discovered tuple matched every row and five successive financial requests spanning different measure pairings produced exact independent integer reference results. The fifth request repeated the first to test retained operands through intervening work. Independent conventional SQL controls used their own native observed profiles, exact counts, overlaps and joined totals. The lifetime totals of this qualification were:
+
+| Method | Native queries | Result-row bytes | Native query time (ms) | Whole-run time (ms) |
+|---|---:|---:|---:|---:|
+| SOULDEX | 13 | 1,146 | 2,468 | 2,763 |
+| Conventional recomputation of source subtotals | 15 | 1,366 | 2,854 | 3,878 |
+| Conventional adaptive subtotal retention | 13 | 1,146 | 2,468 | 3,422 |
+
+SOULDEX incurred five core requests and 1,402 bytes of core observation input. A second full measured sequence reproduced the same query and transfer counts; native times were 2,663 ms, 2,894 ms and 2,462 ms respectively. The four retained subtotal records in the application had a reconstructed logical JSON payload of 577 bytes (including names, currency and original verified turn identities); the conventional adaptive control retained 93 bytes of minimal indexed key/value payload. The conventional planner issued separate authored SQL turns. Work and transfer counts establish the bounded repeat-use saving against recomputation; an equivalent conventional adaptive planner ties. The physical memory footprint of the renderer's object representation and overhead is separate from its logical retained record payload. No advantage over strong adaptive algorithms is established, and no LLM is involved in the exact workflow.
+
+The paired portable core and real desktop tests also verify the handling of incomplete, ambiguous, shifted and stale observations, restored renderer state, edited receipt, and learning opt-out. The mechanism uses supplied hypotheses for minimal keys and a designed cache criterion; learning new mathematical laws or general semantic schema understanding remains an open problem.

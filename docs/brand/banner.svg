@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="380" viewBox="0 0 1440 380" role="img" aria-labelledby="title desc">
+<title id="title">SOUL Engine · The four-point client</title><desc id="desc">A quadratic passes through the four observed positions. At x = −2 it predicts 13/9 within the supplied family.</desc>
+<rect width="1440" height="380" fill="#102e31"/>
+<g font-family="Helvetica Neue, Arial, sans-serif">
+<g transform="translate(65 43) scale(1.22)"><path d="M3 16v6M12 8v20M21 12v11M30 5v26M39 15v6" stroke="#b7e5c8" stroke-width="5.6" stroke-linecap="round" fill="none"/></g>
+<text x="142" y="74" fill="#b7e5c8" font-size="21" text-anchor="start" letter-spacing="3.4" font-weight="600">INDEPENDENT OPEN SOURCE</text>
+<text x="57" y="214" fill="#f8f6ee" font-size="109" text-anchor="start" font-family="Georgia, Times New Roman, serif" letter-spacing="-3">SOUL <tspan font-style="italic">Engine</tspan></text>
+<text x="65" y="303" fill="#f8f6ee" font-size="35" text-anchor="start" >Four observations. An exact fraction.</text>
+<path d="M840 51V327" stroke="#f8f6ee" stroke-opacity=".3"/>
+<path d="M893 265H1374M1135 62V287" fill="none" stroke="#f8f6ee" stroke-opacity=".4" stroke-width="2"/>
+<path d="M913 85Q1135 445 1357 85" stroke="#b7e5c8" stroke-width="4" fill="none"/>
+<g fill="#f8f6ee"><circle cx="1024" cy="220" r="8.5"/><circle cx="1135" cy="265" r="8.5"/><circle cx="1246" cy="220" r="8.5"/><circle cx="1357" cy="85" r="8.5"/></g>
+<path d="M1061 235V132H1110" fill="none" stroke="#ff9b72" stroke-width="2.5" stroke-dasharray="5 6"/>
+<circle cx="1061" cy="245" r="10" fill="#102e31" stroke="#ff9b72" stroke-width="4"/>
+<text x="1113" y="115" fill="#ff9b72" font-size="45" text-anchor="end" font-family="Georgia, Times New Roman, serif">13/9</text>
+<text x="1024" y="310" fill="#f8f6ee" font-size="23" text-anchor="middle" >−3</text><text x="1061" y="310" fill="#ff9b72" font-size="23" text-anchor="middle" >−2</text><text x="1135" y="310" fill="#f8f6ee" font-size="23" text-anchor="middle" >0</text><text x="1246" y="310" fill="#f8f6ee" font-size="23" text-anchor="middle" >3</text><text x="1357" y="310" fill="#f8f6ee" font-size="23" text-anchor="middle" >6</text>
+</g></svg>

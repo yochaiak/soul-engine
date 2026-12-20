@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Cite the project, exact revision and study identifiers. Credit independent replications separately."
+title: "SOUL Engine — controlled transfer of interaction orders"
+type: software
+authors:
+  - family-names: "Akoka"
+    given-names: "Yochai"
+version: "0.1.0"
+license: AGPL-3.0-only
+repository-code: "https://github.com/yochaiak/soul-engine"
+url: "https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0"

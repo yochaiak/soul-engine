@@ -1,0 +1,54 @@
+name: Local contracts
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check sign-offs using the base revision
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git show "$BASE:.github/check_dco.py" | python3 -B - "$BASE" "$HEAD"
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepare the build target
+        run: |
+          rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown
+          echo 'RUSTUP_TOOLCHAIN=1.97.1' >> "$GITHUB_ENV"
+      - name: Verify the candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B .github/check_dco.py --self-test
+          python3 -B tools/check.py --wasm
+          cargo run --locked --offline --manifest-path examples/embed/Cargo.toml
+          cargo doc --locked --offline --workspace --no-deps
+          python3 -B tools/build_wasm.py
+          echo 'eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7  target/remapped/wasm32-unknown-unknown/release/soul_wasm.wasm' | sha256sum -c -
+          git diff --exit-code
+      - name: Rehearse a source build without publishing
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 -B tools/source_kit.py "$RUNNER_TEMP/SOURCE.tar.gz"
+          python3 -B tools/source_kit.py "$RUNNER_TEMP/second.tar.gz"
+          cmp "$RUNNER_TEMP/SOURCE.tar.gz" "$RUNNER_TEMP/second.tar.gz"

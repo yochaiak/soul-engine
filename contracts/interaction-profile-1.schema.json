@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "interaction-profile/1",
+  "description": "Canonical lower-case hexadecimal rendering of the four-byte profile exchanged by the seven-switch Engine. Bytes are version 1, width 7, nine complete lessons and a nonempty bit set of interaction orders 1 through 6.",
+  "type": "string",
+  "minLength": 8,
+  "maxLength": 8,
+  "pattern": "^010709(?:0[2468ace]|[1-7][02468ace])$",
+  "examples": ["01070902", "01070906", "0107090a", "01070912", "0107097e"]
+}

@@ -27,3 +27,7 @@ Read the first number as the byte size of this Engine instance. Read the next li
 ## Embed or extend
 
 Copy the release source into your project and adjust the [path dependency](../examples/embed/Cargo.toml). Generate local API pages with `cargo doc --workspace --no-deps --locked --offline` and open `target/doc/soul_runtime/index.html`. Connect each observation stream to its own Engine. Keep authorization, input parsing, timeouts and receipt storage in the host. Follow the [bounds and failure table](API.md), [Wasm contract](../contracts/wasm-1.md) and [compatibility rules](../COMPATIBILITY.md) when changing adapters.
+
+## After your first run
+
+A clear report of a failed step helps the next person. [Share a reproduction](../CONTRIBUTING.md) or [support independent maintenance on GitHub](https://github.com/sponsors/yochaiak). All examples are available without sponsorship.

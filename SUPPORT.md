@@ -1,20 +1,17 @@
 # Support independent SOUL work
 
-First, [run the local example](README.md). If you have five minutes, [report what you could reproduce](CONTRIBUTING.md) or tell us which step was unclear. A failed attempt can be as useful as a successful one.
+**[Sponsor Yochai Akoka on GitHub](https://github.com/sponsors/yochaiak)** · [Monthly](https://github.com/sponsors/yochaiak?frequency=recurring) · [One-time](https://github.com/sponsors/yochaiak?frequency=one-time) · [For organizations](https://yochaiak.github.io/soul-research/support.html#organization)
 
 ## A note from the maintainer
 
-I maintain SOUL independently. I want people to be able to check an answer on their own machine, inspect the source and tell me when an ordinary approach does just as well. Recurring support would give me more time to keep the tools portable, document failures and make releases easier to reproduce.
+I’m Yochai Akoka. I maintain SOUL independently. Four observations can be enough for an exact prediction under one set of assumptions. A good tool should also make it easy to see when it has too little evidence to answer.
+
+Recurring support gives me time to maintain the open tools, make examples easier to run and publish comparisons even when a simpler approach wins. [See the work your support sustains](https://yochaiak.github.io/soul-research/support.html#goals).
 
 ## Ways to help
 
-| Proposed support | What it sustains |
-| --- | --- |
-| $5 monthly · Individual | Small recurring contributions toward shared documentation and examples |
-| $10 monthly · Individual | Steady support for maintenance and reproducible releases |
-| $500 monthly · Organization | A larger contribution to the same public work |
-| One-time gift | Unrestricted support without a recurring commitment |
+- [Sponsor monthly](https://github.com/sponsors/yochaiak?frequency=recurring) or [give once](https://github.com/sponsors/yochaiak?frequency=one-time). Sign in to GitHub, choose an amount and review the frequency, visibility and recipient **@yochaiak** before confirming.
+- [Sponsor as an organization](https://github.com/sponsors/yochaiak). An organization owner or billing manager can select the organization under **Sponsor as**. [GitHub’s instructions](https://docs.github.com/en/sponsors/sponsoring-open-source-contributors/sponsoring-an-open-source-contributor) explain the review step.
+- You can also [run a client](docs/QUICKSTART.md), [report what happened](CONTRIBUTING.md) or improve an explanation. Keep sensitive reports [private](SECURITY.md).
 
-**Payments are closed.** This page is informational. One proposed monthly update would be public to everyone. Acknowledgment is optional and requires consent. Sponsors receive no exclusive features, special license, research vote, queue priority, endorsement or support guarantee. Software remains open source. Enterprise is planned for a later open-source release. Scheduled expertise, if offered, is separately scoped. No tax benefit is promised.
-
-For ordinary help use the [contribution routes](CONTRIBUTING.md). For sensitive matters see [private reporting](SECURITY.md). Questions and patches share [one review process](GOVERNANCE.md).
+GitHub handles the transaction. Keep billing details out of issues and pull requests. Sponsorship is voluntary. Everyone has the same access to the public code and evidence. Sponsors receive no special license, scientific influence, priority, endorsement or service commitment. I’ll ask permission before featuring a supporter in project materials. [Read the review rules](GOVERNANCE.md).

@@ -6,7 +6,7 @@
 
 **Build a program that can say “I don’t know.”** Give one Rust learner four observations and it can return an exact fraction. Give another learner one reading from a switch panel and it withholds the next answer. The source shows precisely what each learner is allowed to infer.
 
-[Run a client](docs/QUICKSTART.md) · [Explore the API](docs/API.md) · [Read the transfer mechanism](docs/TRANSFER.md) · [Work on a first task](CONTRIBUTING.md) · [Support independent work](SUPPORT.md)
+[Run a client](docs/QUICKSTART.md) · [Explore the API](docs/API.md) · [Read the transfer mechanism](docs/TRANSFER.md) · [Work on a first task](CONTRIBUTING.md) · [Sponsor on GitHub](https://github.com/sponsors/yochaiak)
 
 Yochai Akoka created SOUL to investigate whether intelligence can emerge from mathematics alone. This portable library and **SOUL Research** form the first release. The later **SOULDEX** application consumes a pinned copy. Research and Engine welcome independent checks and contributions.
 
@@ -86,3 +86,9 @@ This uses a temporary Cargo home and installation. Add `--wasm` to compare the n
 **First contribution idea.** Try the [two input files](examples) with a colleague. If the difference between withholding a prediction and rejecting an inconsistent input is unclear, [propose a message and a test](CONTRIBUTING.md). Independent comparisons and negative results are welcome. [Read how decisions are made](GOVERNANCE.md).
 
 Code is licensed under [AGPL-3.0-only](LICENSE). See [notices](THIRD_PARTY_NOTICES.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md) and [support](SUPPORT.md). To report a discrepancy, include the smallest synthetic input, what you expected, the exact command and your toolchain version.
+
+## Keep SOUL independent
+
+I’m Yochai Akoka. I maintain SOUL independently so you can run a small example offline, trace an answer or port the runtime. Sponsorship gives me time for that work. The code and evidence are open to everyone.
+
+[Monthly support](https://github.com/sponsors/yochaiak?frequency=recurring) · [Give once](https://github.com/sponsors/yochaiak?frequency=one-time) · [Sponsor as an organization](https://yochaiak.github.io/soul-research/support.html#organization) · [How support helps](https://yochaiak.github.io/soul-research/support.html)

@@ -1,0 +1,79 @@
+name: macOS ARM64 source receiver
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/macos-arm64-source.yml']
+  push:
+    branches: [main]
+    paths: ['.github/workflows/macos-arm64-source.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  published-source:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Provision and verify published packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -s):$(uname -m)" = Darwin:arm64
+          sw_vers
+          df -k "$RUNNER_TEMP"
+          rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown --component rust-src
+          echo 'RUSTUP_TOOLCHAIN=1.97.1' >> "$GITHUB_ENV"
+          receiver="$RUNNER_TEMP/soul-macos-receiver"
+          mkdir "$receiver"
+          cd "$receiver"
+          release=https://github.com/yochaiak/soul-engine/releases/download/v0.3.0
+          baseline=https://github.com/yochaiak/soul-engine/releases/download/v0.2.0
+          curl --fail --silent --show-error --location --retry 2 -O "$release/SOUL-Engine-0.3.0-SOURCE.tar.gz"
+          curl --fail --silent --show-error --location --retry 2 -O "$release/soul_wasm.wasm"
+          curl --fail --silent --show-error --location --retry 2 -O "$baseline/SOUL-Engine-0.2.0-SOURCE.tar.gz"
+          cat <<'SUMS' | shasum -a 256 -c -
+          7d80cbcac4722172fbff1498d8a23e23b9971fd7d6057e565f1f337aa4a3d8cf  SOUL-Engine-0.3.0-SOURCE.tar.gz
+          eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7  soul_wasm.wasm
+          eb173f07451264a9a21f39ae2b3d85e74b58a5a6d21178730626ed1401d0e3ce  SOUL-Engine-0.2.0-SOURCE.tar.gz
+          SUMS
+          tar -xzf SOUL-Engine-0.3.0-SOURCE.tar.gz
+          test ! -e soul-engine/.git
+      - name: Install and execute with networking denied
+        shell: bash
+        run: |
+          set -euo pipefail
+          receiver="$RUNNER_TEMP/soul-macos-receiver"
+          cd "$receiver/soul-engine"
+          mkdir "$receiver/cargo"
+          profile='(version 1)(allow default)(deny network*)'
+          /usr/bin/sandbox-exec -p "$profile" python3 -IBS - <<'PYTHON'
+          import errno
+          import socket
+          import sys
+
+          assert sys.version_info >= (3, 11), sys.version
+          with socket.socket() as probe:
+              result = probe.connect_ex(('127.0.0.1', 9))
+          assert result in (errno.EPERM, errno.EACCES), result
+          print(f'Python {sys.version.split()[0]}; network denial active')
+          PYTHON
+          /usr/bin/sandbox-exec -p "$profile" \
+            env -i PATH="$PATH" HOME="$HOME" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
+            RUSTUP_TOOLCHAIN="$RUSTUP_TOOLCHAIN" TMPDIR="$receiver" \
+            CARGO_HOME="$receiver/cargo" CARGO_NET_OFFLINE=true \
+            bash --noprofile --norc -euc '
+              rustc -vV
+              rustc -vV | grep -Fx "host: aarch64-apple-darwin"
+              python3 -IBS tools/check.py --wasm
+              cargo run --locked --offline --manifest-path examples/embed/Cargo.toml
+              python3 -IBS tools/check_scoped_compatibility.py ../SOUL-Engine-0.2.0-SOURCE.tar.gz
+              python3 -IBS tools/build_wasm.py
+              cmp ../soul_wasm.wasm target/remapped/wasm32-unknown-unknown/release/soul_wasm.wasm
+            '

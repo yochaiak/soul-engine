@@ -52,6 +52,8 @@ For 0.3.0, use Rust and Cargo 1.97.1, Python 3.11 or newer, Node.js with WebAsse
 
 The [Windows Server 2025 x64 receiver](https://github.com/yochaiak/soul-engine/actions/runs/50813209336) verified the same published source archive with Rust 1.97.1. It passed 56 native workspace tests, the Rust embedding example, an offline install of `soul.exe`, exact numeric and refusal checks, and native transfer. The mixed-version check verified 256 predictions in each direction against 0.2.0 across fresh processes. The Windows job uses Cargo offline after provisioning. The separate POSIX filesystem examples and Wasm parity have their own checks.
 
+The [Ubuntu 24.04 ARM64 receiver](https://github.com/yochaiak/soul-engine/actions/runs/50815726603) verified the published archive with the native `aarch64-unknown-linux-gnu` toolchain and Rust 1.97.1. After provisioning, the source build and execution ran in a network namespace containing only loopback. All 56 workspace tests, the scoped-host recovery fixture, source installation, numerical checks, transfer and the embedding example passed. The scoped transfer replay verified 256 predictions in each direction against 0.2.0. The rebuilt WebAssembly module matched the published bytes.
+
 From the extracted source directory in PowerShell, build and run the numeric example with a preinstalled Rust toolchain and MSVC linker.
 
 ```powershell

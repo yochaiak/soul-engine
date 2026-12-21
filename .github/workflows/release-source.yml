@@ -9,10 +9,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   source-receiver:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      archive_sha256: ${{ steps.archive.outputs.sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -33,7 +36,10 @@ jobs:
           curl --fail --silent --show-error --location --retry 2 -O "$base/soul_wasm.wasm"
           curl --fail --silent --show-error --location --retry 2 -O \
             'https://github.com/yochaiak/soul-engine/releases/download/v0.2.0/SOUL-Engine-0.2.0-SOURCE.tar.gz'
+          curl --fail --silent --show-error --location --retry 2 -O \
+            'https://github.com/yochaiak/soul-engine/releases/download/v0.3.0/SOUL-Engine-0.3.0-SOURCE.tar.gz'
       - name: Reproduce the clean source archive
+        id: archive
         run: |
           set -euo pipefail
           git diff --exit-code HEAD
@@ -44,6 +50,9 @@ jobs:
           cmp "$archive" "$RUNNER_TEMP/SOURCE-repeat.tar.gz"
           cd "$RUNNER_TEMP/soul-source-artifact"
           sha256sum SOURCE.tar.gz > SOURCE.sha256
+          read -r digest filename < SOURCE.sha256
+          test "$filename" = SOURCE.tar.gz
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
           tar -xzf SOURCE.tar.gz -C "$RUNNER_TEMP/soul-receiver"
       - name: Install and replay the Git-free package offline in a new Linux network namespace
         run: |
@@ -61,9 +70,131 @@ jobs:
               exec bash "$1/tools/check-source-release.sh" "$@"
             ' _ "$receiver" "$RUNNER_TEMP/soul-baseline" "$RUNNER_TEMP/soul-results" | tee "$evidence/linux-receiver.log"
           cp "$RUNNER_TEMP/soul-results/soul_wasm.wasm" "$evidence/"
+          cp "$RUNNER_TEMP/soul-results/soul_scoped_wasm.wasm" "$evidence/"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: checked-source-distribution
           path: ${{ runner.temp }}/soul-source-artifact
           if-no-files-found: error
           retention-days: 7
+
+  arm-receiver:
+    if: github.event_name == 'workflow_dispatch'
+    needs: source-receiver
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            machine: Darwin:arm64
+            rust_host: aarch64-apple-darwin
+          - runner: ubuntu-24.04-arm
+            machine: Linux:aarch64
+            rust_host: aarch64-unknown-linux-gnu
+    steps:
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: checked-source-distribution
+          path: ${{ runner.temp }}/soul-source-artifact
+      - name: Install and replay the same archive on native ARM64
+        shell: bash
+        env:
+          MACHINE: ${{ matrix.machine }}
+          RUST_HOST: ${{ matrix.rust_host }}
+          ARCHIVE_SHA: ${{ needs.source-receiver.outputs.archive_sha256 }}
+        run: |
+          set -euo pipefail
+          test "$(uname -s):$(uname -m)" = "$MACHINE"
+          rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown --component rust-src
+          export RUSTUP_TOOLCHAIN=1.97.1
+          rustc -vV | grep -Fx "host: $RUST_HOST"
+          evidence="$RUNNER_TEMP/soul-source-artifact"
+          receiver="$RUNNER_TEMP/soul-receiver"
+          baseline="$RUNNER_TEMP/soul-baseline"
+          results="$RUNNER_TEMP/soul-results"
+          mkdir "$receiver" "$baseline" "$results"
+          cd "$evidence"
+          printf '%s  SOURCE.tar.gz\n' "$ARCHIVE_SHA" | shasum -a 256 -c -
+          tar -xzf SOURCE.tar.gz -C "$receiver"
+          cd "$baseline"
+          release=https://github.com/yochaiak/soul-engine/releases/download
+          curl --fail --silent --show-error --location --retry 2 -O "$release/v0.1.0/SOURCE.tar.gz"
+          curl --fail --silent --show-error --location --retry 2 -O "$release/v0.1.0/soul_wasm.wasm"
+          curl --fail --silent --show-error --location --retry 2 -O "$release/v0.2.0/SOUL-Engine-0.2.0-SOURCE.tar.gz"
+          curl --fail --silent --show-error --location --retry 2 -O "$release/v0.3.0/SOUL-Engine-0.3.0-SOURCE.tar.gz"
+          source="$receiver/soul-engine"
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            profile='(version 1)(allow default)(deny network*)'
+            /usr/bin/sandbox-exec -p "$profile" python3 -IBS -c 'import errno, socket; s = socket.socket(); assert s.connect_ex(("127.0.0.1", 9)) in (errno.EPERM, errno.EACCES)'
+            /usr/bin/sandbox-exec -p "$profile" bash "$source/tools/check-source-release.sh" "$source" "$baseline" "$results"
+          else
+            host_namespace=$(readlink /proc/self/ns/net)
+            sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+              env -i PATH="$PATH" HOME="$HOME" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
+              RUSTUP_TOOLCHAIN="$RUSTUP_TOOLCHAIN" HOST_NET_NAMESPACE="$host_namespace" bash -euc '
+                test "$(readlink /proc/self/ns/net)" != "$HOST_NET_NAMESPACE"
+                test "$(ip -o link show | cut -d " " -f 2)" = "lo:"
+                exec bash "$1/tools/check-source-release.sh" "$@"
+              ' _ "$source" "$baseline" "$results"
+          fi
+          cmp "$results/soul_wasm.wasm" "$evidence/soul_wasm.wasm"
+          cmp "$results/soul_scoped_wasm.wasm" "$evidence/soul_scoped_wasm.wasm"
+
+  windows-receiver:
+    if: github.event_name == 'workflow_dispatch'
+    needs: source-receiver
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: checked-source-distribution
+          path: ${{ runner.temp }}/soul-source-artifact
+      - name: Install and replay the same archive on native Windows
+        shell: pwsh
+        env:
+          ARCHIVE_SHA: ${{ needs.source-receiver.outputs.archive_sha256 }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:RUNNER_OS -ne 'Windows' -or $env:RUNNER_ARCH -ne 'X64') { throw 'Expected Windows x64.' }
+          rustup toolchain install 1.97.1 --profile minimal
+          $env:RUSTUP_TOOLCHAIN = '1.97.1'
+          $rust = rustc -vV
+          $rust
+          if ($rust -notcontains 'host: x86_64-pc-windows-msvc') { throw 'Expected the Windows MSVC host.' }
+          $evidence = Join-Path $env:RUNNER_TEMP 'soul-source-artifact'
+          $archive = Join-Path $evidence 'SOURCE.tar.gz'
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $env:ARCHIVE_SHA) { throw 'Source archive mismatch.' }
+          $receiver = Join-Path $env:RUNNER_TEMP 'soul-receiver'
+          New-Item -Type Directory -Path $receiver | Out-Null
+          tar.exe -xzf $archive -C $receiver
+          Set-Location (Join-Path $receiver 'soul-engine')
+          if (Test-Path '.git') { throw 'Expected an archive without Git metadata.' }
+          $env:CARGO_HOME = Join-Path $receiver 'cargo'
+          $env:CARGO_NET_OFFLINE = 'true'
+          $env:CARGO_INCREMENTAL = '0'
+          $previous = Join-Path $receiver 'SOUL-Engine-0.3.0-SOURCE.tar.gz'
+          curl.exe --fail --silent --show-error --location --retry 2 -o $previous 'https://github.com/yochaiak/soul-engine/releases/download/v0.3.0/SOUL-Engine-0.3.0-SOURCE.tar.gz'
+          cargo test --locked --offline --workspace
+          cargo run --locked --offline --manifest-path examples/embed/Cargo.toml
+          $installed = Join-Path $receiver 'install'
+          cargo install --locked --offline --path cli --root $installed --no-track
+          $binary = Join-Path $installed 'bin/soul.exe'
+          $answer = @(Get-Content 'examples/affine.txt' | & $binary affine -2 8)
+          if (($answer -join '|') -cne (@('y = (1*x + 5)/3', '-2 -> 1/1', '8 -> 13/3') -join '|')) {
+            throw "Unexpected affine result: $answer"
+          }
+          python -IBS examples/transfer.py $binary
+          python -IBS tools/check_scoped_compatibility.py $previous
+          node examples/legacy-wasm/verify.mjs (Join-Path $evidence 'soul_wasm.wasm')
+          node examples/scoped-wasm/verify.mjs (Join-Path $evidence 'soul_scoped_wasm.wasm')

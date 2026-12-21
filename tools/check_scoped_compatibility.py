@@ -1,4 +1,4 @@
-"""Compare scoped transfer and restart against published Engine 0.2.0."""
+"""Compare scoped transfer and restart against a pinned published Engine archive."""
 
 import argparse
 from hashlib import sha256
@@ -12,7 +12,10 @@ from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ARCHIVE_SHA256 = "eb173f07451264a9a21f39ae2b3d85e74b58a5a6d21178730626ed1401d0e3ce"
+BASELINES = {
+    "eb173f07451264a9a21f39ae2b3d85e74b58a5a6d21178730626ed1401d0e3ce": "0.2.0",
+    "7d80cbcac4722172fbff1498d8a23e23b9971fd7d6057e565f1f337aa4a3d8cf": "0.3.0",
+}
 FIXTURE = Path("core/tests/authorized_process_transfer.rs")
 
 
@@ -36,8 +39,9 @@ def test_binary(source, target, environment):
 def check(archive):
     with archive.open("rb") as stream:
         digest = sha256(stream.read()).hexdigest()
-        if digest != ARCHIVE_SHA256:
-            raise SystemExit("The historical source does not match the published 0.2.0 archive.")
+        version = BASELINES.get(digest)
+        if version is None:
+            raise SystemExit("The historical source does not match a pinned published archive.")
         stream.seek(0)
         with TemporaryDirectory(prefix="soul-scoped-compat-") as directory:
             work = Path(directory)
@@ -50,9 +54,12 @@ def check(archive):
             # Compile an identical test harness against each release's own
             # implementation. The published 0.2.0 archive predates the harness.
             historical = work / "soul-engine"
-            if (historical / FIXTURE).exists():
-                raise SystemExit("The historical fixture path must be absent.")
-            shutil.copyfile(ROOT / FIXTURE, historical / FIXTURE)
+            fixture = historical / FIXTURE
+            if fixture.exists():
+                if fixture.read_bytes() != (ROOT / FIXTURE).read_bytes():
+                    raise SystemExit("The checked historical fixture differs from the candidate fixture.")
+            else:
+                shutil.copyfile(ROOT / FIXTURE, fixture)
             env = dict(os.environ, CARGO_HOME=str(work / "cargo"), CARGO_NET_OFFLINE="true",
                        CARGO_INCREMENTAL="0")
             previous = test_binary(historical, work / "old-build", env)
@@ -64,7 +71,7 @@ def check(archive):
     print(json.dumps({
         "check": "scoped-transfer/1-mixed-version",
         "published_baseline_sha256": digest,
-        "directions": ["0.2.0-to-candidate", "candidate-to-0.2.0"],
+        "directions": [f"{version}-to-candidate", f"candidate-to-{version}"],
         "fresh_processes_per_direction": 3,
         "exact_predictions_per_mixed_direction": 256,
         "includes_generation_floor_and_stale_refusal": True,

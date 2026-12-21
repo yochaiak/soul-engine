@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: "Akoka"
     given-names: "Yochai"
-version: "0.3.0"
+version: "0.3.1"
 license: AGPL-3.0-only
 repository-code: "https://github.com/yochaiak/soul-engine"
 url: "https://github.com/yochaiak/soul-engine"

@@ -8,13 +8,19 @@ import subprocess
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--projective-segment', action='store_true', help='build the separate segment example')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--projective-segment', action='store_true', help='build the separate segment example')
+    modes.add_argument('--scoped-transfer', action='store_true', help='build the separate SULK transfer example')
     options = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     if options.projective_segment:
         target = root / 'target/remapped-projective-segment'
         package = ['--manifest-path', 'examples/projective-segment/Cargo.toml', '--lib']
         module = 'soul_portable_projective_segment.wasm'
+    elif options.scoped_transfer:
+        target = root / 'target/remapped-scoped-wasm'
+        package = ['--manifest-path', 'examples/scoped-wasm/Cargo.toml', '--lib']
+        module = 'soul_portable_scoped_transfer.wasm'
     else:
         target = root / 'target/remapped'
         package = ['-p', 'soul-wasm']

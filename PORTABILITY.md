@@ -48,6 +48,8 @@ The module is `target/wasm32-unknown-unknown/release/soul_wasm.wasm`. Configure 
 
 ## Release and historical measurements
 
+Engine 0.3.1 uses Rust and Cargo 1.97.1, Python 3.11 or newer and Node.js. The [0.3.1 release check record](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.1) identifies the native and Wasm receiver runs for its exact source archive. Install `rust-src` and `wasm32-unknown-unknown` to reproduce the distribution modules. The scoped module is a separate artifact and uses the host's verification and generation storage. [Scoped Wasm example](examples/scoped-wasm/README.md).
+
 For 0.3.0, use Rust and Cargo 1.97.1, Python 3.11 or newer, Node.js with WebAssembly support and the `wasm32-unknown-unknown` target. Add the `rust-src` component to reproduce the distribution module. See `CHECKS.json` in the [0.3.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.0) for the qualification of that particular archive and its execution targets.
 
 The [Windows Server 2025 x64 receiver](https://github.com/yochaiak/soul-engine/actions/runs/50813209336) verified the same published source archive with Rust 1.97.1. It passed 56 native workspace tests, the Rust embedding example, an offline install of `soul.exe`, exact numeric and refusal checks, and native transfer. The mixed-version check verified 256 predictions in each direction against 0.2.0 across fresh processes. The Windows job uses Cargo offline after provisioning. The separate POSIX filesystem examples and Wasm parity have their own checks.

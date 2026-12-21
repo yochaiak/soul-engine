@@ -20,3 +20,5 @@ A request that supplies both endpoints and a count is supplying the entire affin
 The proof applies only to the ordered program and current affine request supplied to the compiler. Rebuild the plan when either changes. Benchmark plan creation, execution and verification on the actual sequence of requests. A streaming consumer still has to check every separately delivered result.
 
 The [optional WebAssembly example](../examples/projective-segment/README.md) exposes a separately instantiated program to browser or Node JavaScript. It learns each stage from current observations and preserves full-width rational outputs.
+
+The [revision-prone calibration study](PROJECTIVE-CALIBRATION.md) compares segment checking with compiled recomputation and equally informed cache and formula baselines.

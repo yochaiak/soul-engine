@@ -30,6 +30,8 @@ def check(path, wasm):
             raise RuntimeError(f'Nonlocal source {manifest}')
 
     run('cargo', 'test', *FLAGS, '--workspace')
+    run('cargo', 'run', *FLAGS, '-p', 'soul-runtime', '--example',
+        'projective_calibration_workload', '--', '32', 'revised', '1')
     run('cargo', 'install', *FLAGS, '--path', 'cli', '--root', path / 'install')
     binary = path / 'install' / 'bin' / ('soul.exe' if os.name == 'nt' else 'soul')
 

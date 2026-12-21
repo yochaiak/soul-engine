@@ -2,7 +2,7 @@
 
 # SOUL Engine
 
-[Public roadmap](https://github.com/yochaiak/soul-research/issues/7) · [Engine 0.2.0-rc.1](https://github.com/yochaiak/soul-engine/releases/tag/v0.2.0-rc.1)
+[Public roadmap](https://github.com/yochaiak/soul-research/issues/7) · [Engine 0.2.0-rc.2](https://github.com/yochaiak/soul-engine/releases/tag/v0.2.0-rc.2)
 
 [Try the experiment](https://yochaiak.github.io/soul-research/#experiment) · [Live lab](https://yochaiak.github.io/soul-research/soul-demo.html) · [SOUL Engine v0.1.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) · [SOUL Research](https://github.com/yochaiak/soul-research)
 

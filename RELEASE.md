@@ -1,10 +1,10 @@
 # Releasing SOUL Engine
 
-## Verify the 0.2.0 source and Wasm
+## Verify the 0.3.0 source and Wasm
 
-Retrieve `SOUL-Engine-0.2.0-SOURCE.tar.gz`, `soul_wasm.wasm`, `SHA256SUMS`, `SOURCE-FILES.json` and `CHECKS.json` from the [official 0.2.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.2.0). The source inventory lists the files inside the archive and the check record identifies the source commit and qualified builds.
+Retrieve `SOUL-Engine-0.3.0-SOURCE.tar.gz`, `soul_wasm.wasm`, `SHA256SUMS`, `SOURCE-FILES.json` and `CHECKS.json` from the [official 0.3.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.0). The source inventory lists the files inside the archive and the check record identifies the source commit and qualified builds.
 
-On macOS use `shasum -a 256 -c SHA256SUMS`. On Linux use `sha256sum -c SHA256SUMS`. Inspect the contents with `tar -tzf SOUL-Engine-0.2.0-SOURCE.tar.gz` before extracting into an empty directory.
+On macOS use `shasum -a 256 -c SHA256SUMS`. On Linux use `sha256sum -c SHA256SUMS`. Inspect the contents with `tar -tzf SOUL-Engine-0.3.0-SOURCE.tar.gz` before extracting into an empty directory.
 
 Checksums establish integrity against a trusted digest. Confirm the digest through a separately authenticated channel when publisher identity is required. Detached signatures and authorization records cover only the exact version and files they identify. The [signed 0.1.0 procedure](#verify-010-and-its-companion) applies to the historical release.
 
@@ -15,14 +15,14 @@ The workflow runs the local workspace check and reports the legacy and projectiv
 ```sh
 python3.11 -B tools/check.py --wasm
 git diff --exit-code HEAD
-python3.11 -B tools/source_kit.py ../SOUL-Engine-0.2.0-SOURCE.tar.gz
+python3.11 -B tools/source_kit.py ../SOUL-Engine-0.3.0-SOURCE.tar.gz
 ```
 
 Use a clean checkout of the release tag. The output path must be absent. Compare the resulting source archive digest with the release digest and run the offline installation and examples from a separate extraction of the delivered archive. Production signing belongs to the maintainer. Preserve the exact source archive, lockfiles, notices, receipts and checks together. Never overwrite published versions. Withdraw an affected version, identify the bad digest, describe the safe action and publish a distinct corrected version.
 
 ## Repeat the 0.1.0 comparison
 
-Start at the 0.2.0 source root. Download [the published 0.1.0 source and Wasm](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) as `../historical-0.1.0/SOURCE.tar.gz` and `../historical-0.1.0/soul_wasm.wasm`. Verify the historical source digest `229f7fd9f81ba2415312cc9a653e359a542773775d3fdc691c62de2a7bb63679` and module digest `eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7` before extraction. The commands use Rust 1.97.1 with `rust-src` and the `wasm32-unknown-unknown` target, Python 3.11 or newer and Node.js.
+Start at the 0.3.0 source root. Download [the published 0.1.0 source and Wasm](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) as `../historical-0.1.0/SOURCE.tar.gz` and `../historical-0.1.0/soul_wasm.wasm`. Verify the historical source digest `229f7fd9f81ba2415312cc9a653e359a542773775d3fdc691c62de2a7bb63679` and module digest `eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7` before extraction. The commands use Rust 1.97.1 with `rust-src` and the `wasm32-unknown-unknown` target, Python 3.11 or newer and Node.js.
 
 ```sh
 historical=../historical-0.1.0
@@ -38,6 +38,16 @@ node tools/check_legacy_compatibility.mjs "$historical/target/release/soul" \
 ```
 
 The [distribution build](THIRD_PARTY_NOTICES.md) remaps source paths. The replay checks numerical output, the Wasm ABI and accepted and refused handoffs through separate instances. [Run the optional projective checks separately](docs/0.2.0-rc.2.md#build-and-verify-offline).
+
+## Repeat the scoped 0.2.0 comparison
+
+Download the published [0.2.0 source archive](https://github.com/yochaiak/soul-engine/releases/download/v0.2.0/SOUL-Engine-0.2.0-SOURCE.tar.gz). From the extracted 0.3.0 source root, run:
+
+```sh
+python3 -IBS tools/check_scoped_compatibility.py /path/to/SOUL-Engine-0.2.0-SOURCE.tar.gz
+```
+
+The checker pins the historical archive digest and builds the same scoped transfer fixture against each release in temporary local directories. The 0.2.0 archive contains the implementation and predates the fixture. Each direction exercises three fresh processes, exact wire bytes, refusal without mutation, scoped revocation and recovery under a newer approved generation. The host fixture persists the floor in a disposable trusted directory.
 
 ## Maintenance
 

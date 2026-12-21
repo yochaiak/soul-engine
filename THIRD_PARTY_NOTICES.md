@@ -1,6 +1,6 @@
 # Third-party notices for SOUL Engine
 
-The [workspace lockfile](Cargo.lock) lists the local packages `soul-runtime`, `soul-cli` and `soul-wasm` at 0.2.0-rc.1. The separate examples also depend only on the delivered runtime. The [release candidate guide](docs/0.2.0-rc.1.md) gives the build parameters. Use the candidate's accompanying manifest for the exact binary hashes.
+The [workspace lockfile](Cargo.lock) lists the local packages `soul-runtime`, `soul-cli` and `soul-wasm` at 0.3.0. The separate examples also depend only on the delivered runtime. The [release guide](RELEASE.md) gives the verification and build instructions. Use the release manifest for the exact artifact hashes.
 
 The original 0.1.0 distribution module was 20,591 bytes with SHA-256 `eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7`. The [historical linker inventory](notices/rust-1.97.1/inventory.json) concerns that binary. Preserve the included Rust copyright and license records when redistributing a module built with this toolchain.
 

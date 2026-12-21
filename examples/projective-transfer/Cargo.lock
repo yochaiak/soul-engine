@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "soul-portable-projective-transfer"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "soul-runtime",
 ]
 
 [[package]]
 name = "soul-runtime"
-version = "0.2.0"
+version = "0.3.0"

@@ -1,6 +1,6 @@
 # Build a first client
 
-Get the 0.2.0 source archive from the [official release](https://github.com/yochaiak/soul-engine/releases/tag/v0.2.0) and [verify it](../RELEASE.md#verify-the-020-source-and-wasm). Extract it into an empty directory and start at the extracted `soul-engine` root.
+Get the 0.3.0 source archive from the [official release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.0) and [verify it](../RELEASE.md#verify-the-030-source-and-wasm). Extract it into an empty directory and start at the extracted `soul-engine` root.
 
 You need Rust, Cargo and a host linker already installed. The following commands work with the network disconnected and use directories inside the extracted source tree.
 

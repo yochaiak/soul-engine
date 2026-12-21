@@ -48,7 +48,7 @@ The module is `target/wasm32-unknown-unknown/release/soul_wasm.wasm`. Configure 
 
 ## Release and historical measurements
 
-For 0.2.0, use Rust and Cargo 1.97.1, Python 3.11 or newer, Node.js with WebAssembly support and the `wasm32-unknown-unknown` target. Add the `rust-src` component to reproduce the distribution module. See `CHECKS.json` in the [0.2.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.2.0) for the qualification of that particular archive and its execution targets.
+For 0.3.0, use Rust and Cargo 1.97.1, Python 3.11 or newer, Node.js with WebAssembly support and the `wasm32-unknown-unknown` target. Add the `rust-src` component to reproduce the distribution module. See `CHECKS.json` in the [0.3.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.0) for the qualification of that particular archive and its execution targets.
 
 The earlier platform survey used Rust and Cargo 1.97.1, Python 3.14.6 and Node 22.19.0 on a single Apple Silicon Mac. These are recorded versions.
 

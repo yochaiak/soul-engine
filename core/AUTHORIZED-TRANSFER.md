@@ -1,6 +1,6 @@
-# Scoped experimental Boolean transfer
+# Scoped Boolean transfer
 
-The Rust `authorized_transfer` module adds an explicit host-authorization boundary around the exact seven-switch learner. It is available in the 0.2.0 source distribution. The stable command and WebAssembly interface 1 exchange only the [four-byte interaction profile](../COMPATIBILITY.md). A scoped envelope is an opt-in Rust interface.
+The Rust `authorized_transfer` module adds an explicit host-authorization boundary around the exact seven-switch learner. Engine 0.3.0 supports the SULK v1 wire format also available in 0.2.0. The native command and WebAssembly interface 1 exchange the [four-byte interaction profile](../COMPATIBILITY.md). The scoped envelope is available through the explicit Rust API.
 
 A learner derives its own four-byte interaction-order profile from nine completed Boolean lessons. The host verifies the actual grant and creates a `Permit` for a single source, recipient, scope, expected profile and generation. Authorization and transport trust belong to that host. Only the source's own learned profile is eligible for export. Current observations, prediction witnesses, lessons and answers remain local.
 
@@ -27,6 +27,8 @@ cargo test --locked --offline -p soul-runtime --test authorized_process_transfer
 cargo test --locked --offline -p soul-runtime --test authorized_transfer --test transfer_contract
 ```
 
+
+See [the two-way archive verification](../RELEASE.md#repeat-the-scoped-020-comparison) to replay old and new donors, recipients and reopened processes against one another.
 
 ## Read-only conditional prediction inspection
 

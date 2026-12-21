@@ -1,0 +1,73 @@
+name: Windows source receiver
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/windows-source.yml']
+  push:
+    branches: [main]
+    paths: ['.github/workflows/windows-source.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  published-source:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - name: Verify the published 0.3.0 archive on native Windows
+        shell: pwsh
+        env:
+          ENGINE_SOURCE_SHA: 7d80cbcac4722172fbff1498d8a23e23b9971fd7d6057e565f1f337aa4a3d8cf
+          ENGINE_020_SOURCE_SHA: eb173f07451264a9a21f39ae2b3d85e74b58a5a6d21178730626ed1401d0e3ce
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:RUNNER_OS -ne 'Windows' -or $env:RUNNER_ARCH -ne 'X64') {
+            throw 'Expected a native Windows x64 runner.'
+          }
+          rustup toolchain install 1.97.1 --profile minimal
+          $env:RUSTUP_TOOLCHAIN = '1.97.1'
+          $rust = rustc -vV
+          $rust
+          if ($rust -notcontains 'host: x86_64-pc-windows-msvc') {
+            throw 'Expected the native Windows MSVC toolchain.'
+          }
+          python -IBS -c 'import sys; print(sys.version); assert sys.version_info >= (3, 12)'
+          $receiver = Join-Path $env:RUNNER_TEMP 'soul-windows-receiver'
+          New-Item -Type Directory -Path $receiver | Out-Null
+          $archive = Join-Path $receiver 'SOUL-Engine-0.3.0-SOURCE.tar.gz'
+          $previous = Join-Path $receiver 'SOUL-Engine-0.2.0-SOURCE.tar.gz'
+          curl.exe --fail --silent --show-error --location --retry 2 -o $archive 'https://github.com/yochaiak/soul-engine/releases/download/v0.3.0/SOUL-Engine-0.3.0-SOURCE.tar.gz'
+          curl.exe --fail --silent --show-error --location --retry 2 -o $previous 'https://github.com/yochaiak/soul-engine/releases/download/v0.2.0/SOUL-Engine-0.2.0-SOURCE.tar.gz'
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $env:ENGINE_SOURCE_SHA -or
+              (Get-FileHash $previous -Algorithm SHA256).Hash -ne $env:ENGINE_020_SOURCE_SHA) {
+            throw 'Published archive digest mismatch.'
+          }
+          tar.exe -xzf $archive -C $receiver
+          Set-Location (Join-Path $receiver 'soul-engine')
+          if (Test-Path '.git') { throw 'Expected an extracted source kit without Git metadata.' }
+
+          $env:CARGO_HOME = Join-Path $receiver 'cargo'
+          $env:CARGO_TARGET_DIR = Join-Path $receiver 'target'
+          $env:CARGO_NET_OFFLINE = 'true'
+          $env:CARGO_INCREMENTAL = '0'
+          cargo test --locked --offline --workspace
+          cargo run --locked --offline --manifest-path examples/embed/Cargo.toml
+          $installed = Join-Path $receiver 'install'
+          cargo install --locked --offline --path cli --root $installed --no-track
+          $binary = Join-Path $installed 'bin/soul.exe'
+          $answer = @(Get-Content 'examples/affine.txt' | & $binary affine -2 8)
+          if (($answer -join "`n") -cne (@('y = (1*x + 5)/3', '-2 -> 1/1', '8 -> 13/3') -join "`n")) {
+            throw "Unexpected affine result: $answer"
+          }
+          $stderr = Join-Path $receiver 'refusal.stderr'
+          $refused = Start-Process -FilePath $binary -ArgumentList 'discover' -NoNewWindow -Wait -PassThru `
+            -RedirectStandardInput (Resolve-Path 'examples/refusal.txt').Path -RedirectStandardError $stderr
+          if ($refused.ExitCode -ne 1 -or
+              (Get-Content -Raw $stderr).Trim() -cne 'observation refused: Inconsistent') {
+            throw 'Expected the installed Windows CLI to refuse the inconsistent fixture.'
+          }
+          python -IBS examples/transfer.py $binary
+          python -IBS tools/check_scoped_compatibility.py $previous

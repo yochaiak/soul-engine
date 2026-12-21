@@ -1,0 +1,202 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+use soul_runtime::authorized_transfer::{Error, Instance, Permit, ENVELOPE_BYTES};
+use std::{
+    env, fs,
+    io::{Read, Write},
+    path::Path,
+    process,
+};
+
+type HostResult<T> = Result<T, Box<dyn std::error::Error>>;
+
+const SCOPE: u64 = 30;
+const SOURCE: u64 = 10;
+const RECIPIENT: u64 = 11;
+const FIRST: u8 = 2;
+const NEXT: u8 = 3;
+const PROFILE: [u8; 4] = [1, 7, 9, 2];
+const OBSERVATIONS: [u8; 16] = [0, 0, 1, 1, 2, 1, 4, 1, 8, 0, 16, 0, 32, 0, 64, 0];
+const HEADER: &[u8] = b"SOUL-HOST/1";
+const PAYLOAD_BYTES: usize = 2 + OBSERVATIONS.len() + ENVELOPE_BYTES;
+
+struct Record {
+    revoked_through: u8,
+    active: u8,
+    observations: [u8; OBSERVATIONS.len()],
+    envelope: [u8; ENVELOPE_BYTES],
+}
+
+impl Record {
+    fn fixture(active: u8, revoked_through: u8) -> HostResult<Self> {
+        Ok(Self {
+            revoked_through,
+            active,
+            observations: OBSERVATIONS,
+            envelope: fixture_envelope(active)?,
+        })
+    }
+
+    fn read(path: &Path) -> HostResult<Self> {
+        let mut bytes = Vec::new();
+        fs::File::open(path)?
+            .take((HEADER.len() + PAYLOAD_BYTES + 1) as u64)
+            .read_to_end(&mut bytes)?;
+        let payload = bytes
+            .strip_prefix(HEADER)
+            .filter(|payload| payload.len() == PAYLOAD_BYTES)
+            .ok_or("invalid scoped host record version or length")?;
+        let (grant, remainder) = payload.split_at(2);
+        let (observations, envelope) = remainder.split_at(OBSERVATIONS.len());
+        let record = Self {
+            revoked_through: grant[0],
+            active: grant[1],
+            observations: observations.try_into()?,
+            envelope: envelope.try_into()?,
+        };
+        if !matches!(
+            (record.revoked_through, record.active),
+            (0, FIRST) | (FIRST, NEXT)
+        ) || record.observations != OBSERVATIONS
+        {
+            return Err("record disagrees with the trusted fixture grant or observations".into());
+        }
+        Ok(record)
+    }
+
+    fn write_new(&self, path: &Path) -> HostResult<()> {
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)?;
+        file.write_all(HEADER)?;
+        file.write_all(&[self.revoked_through, self.active])?;
+        file.write_all(&self.observations)?;
+        file.write_all(&self.envelope)?;
+        file.sync_all()?;
+        Ok(())
+    }
+
+    fn replay(&self) -> HostResult<(Instance, u128)> {
+        let mut receiver = checked(
+            "create scoped receiver",
+            Instance::new(SCOPE, RECIPIENT, u64::from(self.revoked_through)),
+        )?;
+        if self.revoked_through == FIRST {
+            match receiver.import(permit(FIRST)?, &fixture_envelope(FIRST)?) {
+                Err(Error::StaleGeneration) => {
+                    eprintln!(
+                        "Refused generation {FIRST} at floor {}",
+                        self.revoked_through
+                    );
+                }
+                outcome => {
+                    return Err(format!("expected stale grant refusal, got {outcome:?}").into())
+                }
+            }
+        }
+        checked(
+            "import saved envelope",
+            receiver.import(permit(self.active)?, &self.envelope),
+        )?;
+        for pair in self.observations.chunks_exact(2) {
+            checked(
+                "replay authorized observation",
+                receiver.observe(pair[0], pair[1]),
+            )?;
+        }
+
+        let mut answers = 0u128;
+        for row in 0..128u8 {
+            let expected = ((row & 7).count_ones() % 2) as u8;
+            match receiver.conditional_prediction(row) {
+                Some(bit) if bit == expected => answers |= u128::from(bit) << row,
+                _ => return Err(format!("prediction disagrees with fixture at row {row}").into()),
+            }
+        }
+        Ok((receiver, answers))
+    }
+}
+
+fn checked<T>(action: &str, result: Result<T, Error>) -> HostResult<T> {
+    result.map_err(|error| format!("{action}: {error:?}").into())
+}
+
+fn permit(generation: u8) -> HostResult<Permit> {
+    checked(
+        "create trusted fixture permit",
+        Permit::new(SCOPE, SOURCE, RECIPIENT, u64::from(generation), &PROFILE),
+    )
+}
+
+fn fixture_envelope(generation: u8) -> HostResult<[u8; ENVELOPE_BYTES]> {
+    let mut donor = checked("create donor", Instance::new(SCOPE, SOURCE, 0))?;
+    for mask in [1u8, 2, 4, 8, 16, 32, 64, 3, 5] {
+        let lesson = (0..128u8).fold(0u128, |bits, row| {
+            bits | (u128::from((row & mask).count_ones() % 2) << row)
+        });
+        checked("learn synthetic lesson", donor.learn(lesson))?;
+    }
+    checked("export fixture envelope", donor.export(permit(generation)?))
+}
+
+fn show(answers: u128) {
+    println!("128 fixture predictions {answers:032x}");
+}
+
+fn run(command: &str, store: &Path) -> HostResult<()> {
+    let committed = store.join("committed");
+    let staged = store.join("staged");
+    match command {
+        "start" => {
+            fs::create_dir(store)?;
+            let record = Record::fixture(FIRST, 0)?;
+            let (_, answers) = record.replay()?;
+            record.write_new(&committed)?;
+            show(answers);
+        }
+        "stage" => {
+            let record = Record::read(&committed)?;
+            if record.active != FIRST {
+                return Err("generation was already replaced".into());
+            }
+            let (mut receiver, _) = record.replay()?;
+            let floor = checked("revoke active generation", receiver.revoke(permit(FIRST)?))?;
+            Record::fixture(NEXT, u8::try_from(floor)?)?.write_new(&staged)?;
+            println!("Staged replacement. The committed record is still authoritative.");
+        }
+        "recover" => {
+            let current = Record::read(&committed)?;
+            if staged.try_exists()? {
+                let pending = Record::read(&staged)?;
+                if current.active != FIRST || pending.revoked_through != current.active {
+                    return Err("staged record does not replace the committed generation".into());
+                }
+                let (_, answers) = pending.replay()?;
+                // Publish authority, observations, and floor together using
+                // same-directory replacement on a trusted local filesystem.
+                fs::rename(&staged, &committed)?;
+                show(answers);
+            } else {
+                let (_, answers) = current.replay()?;
+                show(answers);
+            }
+        }
+        _ => return Err("usage: soul-scoped-host {start|stage|recover} STORE".into()),
+    }
+    Ok(())
+}
+
+fn main() {
+    let args = env::args_os().collect::<Vec<_>>();
+    let result = match args.as_slice() {
+        [_, command, store] => command
+            .to_str()
+            .ok_or_else(|| "command must be UTF-8".into())
+            .and_then(|command| run(command, Path::new(store))),
+        _ => Err("usage: soul-scoped-host {start|stage|recover} STORE".into()),
+    };
+    if let Err(error) = result {
+        eprintln!("{error}");
+        process::exit(1);
+    }
+}

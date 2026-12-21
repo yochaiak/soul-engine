@@ -62,6 +62,7 @@ jobs:
           SUMS
           tar -xzf SOURCE.tar.gz
       - name: Verify the legacy Wasm ABI and native transfer replay
+        id: legacy_replay
         if: ${{ !cancelled() && steps.baseline.outcome == 'success' }}
         shell: bash
         run: |
@@ -72,9 +73,22 @@ jobs:
           cargo build --locked --offline --release --bin soul --target-dir "$candidate"
           python3 -B tools/build_wasm.py
           wasm=target/remapped/wasm32-unknown-unknown/release/soul_wasm.wasm
-          cmp "$baseline/soul_wasm.wasm" "$wasm"
           node tools/check_legacy_compatibility.mjs "$baseline/target/release/soul" "$candidate/release/soul" \
             "$baseline/soul_wasm.wasm" "$wasm" "$baseline/soul-engine"
+      - name: Compare the rebuilt legacy Wasm with the published bytes
+        id: legacy_bytes
+        if: ${{ !cancelled() && steps.legacy_replay.outcome == 'success' }}
+        shell: bash
+        run: |
+          cmp "$RUNNER_TEMP/soul-wasm-baseline/soul_wasm.wasm" target/remapped/wasm32-unknown-unknown/release/soul_wasm.wasm
+      - name: Save the mismatching legacy build for diagnosis
+        if: ${{ !cancelled() && steps.legacy_bytes.outcome == 'failure' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: legacy-linux-wasm
+          path: target/remapped/wasm32-unknown-unknown/release/soul_wasm.wasm
+          if-no-files-found: error
+          retention-days: 1
       - name: Verify the optional projective segment in Rust and Wasm
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         shell: bash
@@ -87,7 +101,7 @@ jobs:
             target/remapped-projective-segment/wasm32-unknown-unknown/release/soul_portable_projective_segment.wasm
           git diff --exit-code
       - name: Rehearse a source build without publishing
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && steps.toolchain.outcome == 'success' }}
         run: |
           python3 -B tools/source_kit.py "$RUNNER_TEMP/SOURCE.tar.gz"
           python3 -B tools/source_kit.py "$RUNNER_TEMP/second.tar.gz"
@@ -123,7 +137,14 @@ jobs:
           cargo --version
           python3 --version
           node --version
+          host_namespace=$(readlink /proc/self/ns/net)
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
             env -i PATH="$PATH" HOME="$HOME" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
-            RUSTUP_TOOLCHAIN="$RUSTUP_TOOLCHAIN" bash -euc \
-            'test "$(wc -l </proc/net/route)" -eq 1; exec python3 -B tools/check.py --wasm'
+            RUSTUP_TOOLCHAIN="$RUSTUP_TOOLCHAIN" HOST_NET_NAMESPACE="$host_namespace" bash -euc '
+              namespace=$(readlink /proc/self/ns/net)
+              interfaces=$(ip -o link show)
+              printf "Host namespace %s, receiver namespace %s\n%s\n" "$HOST_NET_NAMESPACE" "$namespace" "$interfaces"
+              test "$namespace" != "$HOST_NET_NAMESPACE"
+              test "$(printf "%s\n" "$interfaces" | awk "{print \$2}")" = "lo:"
+              exec python3 -B tools/check.py --wasm
+            '

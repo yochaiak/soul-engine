@@ -12,3 +12,6 @@ crate-type = ["cdylib"]
 
 [dependencies]
 soul-runtime = { path = "../../core" }
+
+[profile.release]
+strip = "symbols"

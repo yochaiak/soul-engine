@@ -1,5 +1,11 @@
 # Releasing SOUL Engine
 
+## Verify the 0.3.1 source and Wasm
+
+Retrieve `SOUL-Engine-0.3.1-SOURCE.tar.gz`, `soul_wasm.wasm`, `soul_scoped_wasm.wasm`, `SHA256SUMS`, `SOURCE-FILES.json` and `CHECKS.json` from the [official 0.3.1 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.1). Check them with `shasum -a 256 -c SHA256SUMS` or `sha256sum -c SHA256SUMS`. The unsigned digest list is a checksum record. Use a separately authenticated digest if your workflow requires independent publisher authentication.
+
+The source archive stays self-contained. The legacy `soul_wasm.wasm` reproduces the 0.1.0 module. The separate `soul_scoped_wasm.wasm` is for hosts using the [scoped JavaScript example](examples/scoped-wasm/README.md). `CHECKS.json` identifies the exact source commit, archive and executed receiver jobs.
+
 ## Verify the 0.3.0 source and Wasm
 
 Retrieve `SOUL-Engine-0.3.0-SOURCE.tar.gz`, `soul_wasm.wasm`, `SHA256SUMS`, `SOURCE-FILES.json` and `CHECKS.json` from the [official 0.3.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.0). The source inventory lists the files inside the archive and the check record identifies the source commit and qualified builds.
@@ -15,10 +21,12 @@ The workflow runs the local workspace check and reports the legacy and projectiv
 ```sh
 python3.11 -B tools/check.py --wasm
 git diff --exit-code HEAD
-python3.11 -B tools/source_kit.py ../SOUL-Engine-0.3.0-SOURCE.tar.gz
+python3.11 -B tools/source_kit.py ../SOUL-Engine-0.3.1-SOURCE.tar.gz
 ```
 
 Use a clean checkout of the release tag. The output path must be absent. Compare the resulting source archive digest with the release digest and run the offline installation and examples from a separate extraction of the delivered archive. Production signing belongs to the maintainer. Preserve the exact source archive, lockfiles, notices, receipts and checks together. Never overwrite published versions. Withdraw an affected version, identify the bad digest, describe the safe action and publish a distinct corrected version.
+
+The manual Source distribution receiver workflow sends the one Linux-generated archive to native macOS ARM64, Linux ARM64 and Windows x64 jobs. macOS and Linux rebuild both distribution modules with networking disabled and compare their bytes. Windows installs the CLI using offline Cargo and runs both delivered modules in Node.
 
 ## Repeat the 0.1.0 comparison
 
@@ -45,9 +53,10 @@ Download the published [0.2.0 source archive](https://github.com/yochaiak/soul-e
 
 ```sh
 python3 -IBS tools/check_scoped_compatibility.py /path/to/SOUL-Engine-0.2.0-SOURCE.tar.gz
+python3 -IBS tools/check_scoped_compatibility.py /path/to/SOUL-Engine-0.3.0-SOURCE.tar.gz
 ```
 
-The checker pins the historical archive digest and builds the same scoped transfer fixture against each release in temporary local directories. The 0.2.0 archive contains the implementation and predates the fixture. Each direction exercises three fresh processes, exact wire bytes, refusal without mutation, scoped revocation and recovery under a newer approved generation. The host fixture persists the floor in a disposable trusted directory.
+The checker accepts only the pinned 0.2.0 and [0.3.0 source archives](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.0). It builds the same scoped transfer fixture against each release in temporary local directories. The 0.2.0 archive predates the fixture. Each direction exercises three fresh processes, exact wire bytes, refusal without mutation, scoped revocation and recovery under a newer approved generation. The host fixture persists the floor in a disposable trusted directory.
 
 ## Maintenance
 

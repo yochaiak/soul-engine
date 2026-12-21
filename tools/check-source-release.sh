@@ -31,6 +31,7 @@ node --version
 python3 --version
 python3 -B tools/check.py --wasm
 python3 -IBS tools/check_scoped_compatibility.py "$baseline/SOUL-Engine-0.2.0-SOURCE.tar.gz"
+python3 -IBS tools/check_scoped_compatibility.py "$baseline/SOUL-Engine-0.3.0-SOURCE.tar.gz"
 cargo run --locked --offline --manifest-path examples/embed/Cargo.toml
 cargo install --locked --offline --path cli --root "$results/install" --no-track
 cargo build --locked --offline --release --bin soul \
@@ -42,6 +43,10 @@ node tools/check_legacy_compatibility.mjs \
   "$results/baseline-target/release/soul" "$results/install/bin/soul" \
   "$baseline/soul_wasm.wasm" "$wasm" "$results/baseline/soul-engine"
 cp "$wasm" "$results/soul_wasm.wasm"
+python3 -B tools/build_wasm.py --scoped-transfer
+scoped=target/remapped-scoped-wasm/wasm32-unknown-unknown/release/soul_portable_scoped_transfer.wasm
+node examples/scoped-wasm/verify.mjs "$scoped"
+cp "$scoped" "$results/soul_scoped_wasm.wasm"
 python3 -IBS examples/host-migration/check_migration.py \
   "$results/baseline-target/release/soul" "$results/install/bin/soul"
 cargo run --locked --offline -p soul-runtime --example projective_segment

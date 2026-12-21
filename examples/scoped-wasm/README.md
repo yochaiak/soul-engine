@@ -1,6 +1,6 @@
 # Use scoped transfer from WebAssembly
 
-This optional example exposes the existing Rust `authorized_transfer::Instance` to a browser or Node.js. It builds a separate module from source. For the legacy `soul_wasm.wasm` release asset, use the [legacy JavaScript host](../legacy-wasm/README.md).
+This optional example exposes the existing Rust `authorized_transfer::Instance` to a browser or Node.js. Use `soul_scoped_wasm.wasm` from the [0.3.1 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.1) or build the module from source. For the legacy `soul_wasm.wasm` release asset, use the [legacy JavaScript host](../legacy-wasm/README.md).
 
 From the repository root with Rust, Node and the `wasm32-unknown-unknown` target installed, build and exercise it offline.
 
@@ -11,6 +11,8 @@ cargo build --locked --offline --release \
 node examples/scoped-wasm/verify.mjs \
   "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/soul_portable_scoped_transfer.wasm"
 ```
+
+To reproduce `soul_scoped_wasm.wasm` byte for byte, also install the `rust-src` component and run `python3 -B tools/build_wasm.py --scoped-transfer` from the verified source package.
 
 Pass trusted module bytes or a compiled `WebAssembly.Module` to the dependency-free JavaScript host. Each learner uses a separate WebAssembly instance. Identity, scope, generation and lesson words use unsigned `BigInt` values so every Rust `u64` is representable.
 

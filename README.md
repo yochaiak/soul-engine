@@ -37,6 +37,8 @@ For the second line, two possible explanations of the observed switch setting st
 
 The [offline JavaScript example](examples/legacy-wasm/README.md) runs a caller-provided `soul_wasm.wasm` in Node or a browser without a package install. It checks the interface, keeps each learner separate and distinguishes withheld predictions from refused operations.
 
+The [scoped WebAssembly example](examples/scoped-wasm/README.md) builds an optional module for the Rust scoped transfer API. A JavaScript host can import and revoke explicitly authorized transfers and inspect where a conditional prediction came from.
+
 ## Transfer four bytes between native processes
 
 The [terminal walkthrough](docs/TRANSFER.md) uses Python 3.11+ to coordinate separate copies of the compiled program.

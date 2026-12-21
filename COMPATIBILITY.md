@@ -16,6 +16,8 @@ Keep the verified 0.1.0 executable or module, the original profile and the host'
 
 If an installation, replay or refusal check differs, keep the active host records intact and retain both results. Restart the previous verified build in a fresh process or Wasm instance. Import its last verified profile and replay the retained observations. The host owns selection of the active build, storage and backup recovery.
 
+The [offline native host example](examples/host-migration/README.md) demonstrates an interrupted upgrade, retry and exact rollback in a disposable store. The host changes its own record format while keeping the Engine profile and ordered observations intact.
+
 **SOULDEX boundary.** Desktop and Workbench 0.70.0 used a matching five-file numerical snapshot before the transfer module was added. The application owns user authorization, brokers, factual review and full-source verification. Its internal `crates/engine` package is separate. Nothing here installs Desktop, Workbench, Enterprise or a data runtime. This release has no qualified drop-in product integration. A consumer must pin a specific kit and repeat its own grant, revocation, correctness and refusal checks.
 
 **Research boundary.** The optional [companion protocol](docs/COMPANION.md) identifies the observation and decision rules for the formal native study. The companion [offline demo](docs/COMPANION.md) uses the Wasm adapter. Keep artifact, protocol and verifier versions together when quoting a result. Engine's tests run independently of both.

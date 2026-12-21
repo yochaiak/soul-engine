@@ -1,10 +1,8 @@
 ![SOUL Engine · Four measured points and a conditional prediction of 13/9](docs/brand/banner.svg)
 
-**0.2.0-rc.1** adds bounded exact projective acquisition, sequential and compiled rational programs, authorized candidate transfer and conditional calibrated roster inquiry to the Rust library. The existing `soul` command and WebAssembly interface 1 continue to expose the original interaction-profile learner. The new projective WebAssembly examples use separate modules.
+**0.2.0-rc.2** adds checked affine segments for exact projective programs and a separate JavaScript and WebAssembly example. The existing `soul` command and WebAssembly interface 1 continue to expose the original interaction-profile learner.
 
-[Release candidate guide and examples](docs/0.2.0-rc.1.md) · [Compatibility](COMPATIBILITY.md)
-
-This development snapshot also includes the [checked projective segment API and example](docs/PROJECTIVE-SEGMENTS.md).
+[Release candidate guide and examples](docs/0.2.0-rc.2.md) · [Compatibility](COMPATIBILITY.md) · [Public roadmap](https://github.com/yochaiak/soul-research/issues/7)
 
 # SOUL Engine
 

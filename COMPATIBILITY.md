@@ -1,6 +1,6 @@
 # Compatibility and integration
 
-This source release groups the Rust library, command and WebAssembly adapter in a single workspace at **0.2.0-rc.1**. The packages have `publish = false`. Use the source manifest and exact artifact digests to identify a build. A package version by itself can identify multiple development revisions.
+This source candidate groups the Rust library, command and WebAssembly adapter in a single workspace at **0.2.0-rc.2**. The packages have `publish = false`. Use the source manifest and exact artifact digests to identify a build. A package version by itself can identify multiple development revisions.
 
 | Surface | Compatibility in this kit |
 | --- | --- |
@@ -27,4 +27,4 @@ The separately evaluated SOULDEX 0.73.0 build at `6ce6769641e46647255e6fd6f27316
 
 ## Projective candidate interfaces
 
-The original four-byte interaction profile and Wasm interface 1 retain their own contracts. The fixed authorized and projective candidate envelopes have different formats, scope and generation requirements. They do not carry current observations. The projective Rust API and separate WebAssembly examples are described in the [candidate guide](docs/0.2.0-rc.1.md).
+The original four-byte interaction profile and Wasm interface 1 retain their own contracts. The fixed authorized and projective candidate envelopes have different formats, scope and generation requirements. Their current observations are supplied separately. The projective Rust API and separate WebAssembly examples are described in the [candidate guide](docs/0.2.0-rc.2.md).

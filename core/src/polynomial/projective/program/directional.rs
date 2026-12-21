@@ -1,5 +1,5 @@
 //! Directional exact bounds for the checked partial program contract.
-use super::{finite_pole, ProjectiveProgram, MAX_PROJECTIVE_PROGRAM_STEPS};
+use super::{evaluate_compiled, finite_pole, has_power_of_two_determinant, ProjectiveProgram, MAX_PROJECTIVE_PROGRAM_STEPS};
 use crate::polynomial::projective::{coordinate, product, Fraction, ProjectiveError, ProjectiveLaw};
 
 pub const MAX_PROJECTIVE_GUARD_ROWS: usize = 2 * MAX_PROJECTIVE_PROGRAM_STEPS + 2;
@@ -61,6 +61,7 @@ pub struct ProjectiveDirectionalPlan {
     bounds: [(u128, u128); MAX_PROJECTIVE_GUARD_ROWS],
     bound_count: usize,
     symmetric_bound: u128,
+    power_of_two_determinant: bool,
 }
 
 impl ProjectiveDirectionalPlan {
@@ -113,6 +114,7 @@ impl ProjectiveDirectionalPlan {
             bounds,
             bound_count,
             symmetric_bound: LIMIT / symmetric_max,
+            power_of_two_determinant: has_power_of_two_determinant(matrix),
         })
     }
 
@@ -160,7 +162,7 @@ impl ProjectiveDirectionalPlan {
             if self.poles().binary_search(&(input.n, input.d)).is_ok() {
                 return Err(ProjectiveError::Pole);
             }
-            self.final_law.evaluate_fraction(input)?
+            evaluate_compiled(&self.final_law, input, self.power_of_two_determinant)?
         } else {
             // A previous checked overflow may occur before a mathematical
             // hole. The original program retains that exact precedence.

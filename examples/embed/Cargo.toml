@@ -1,6 +1,6 @@
 [package]
 name = "soul-first-client"
-version = "0.1.0"
+version = "0.2.0-rc.2"
 edition = "2021"
 publish = false
 license = "AGPL-3.0-only"
@@ -8,4 +8,4 @@ license = "AGPL-3.0-only"
 [workspace]
 
 [dependencies]
-soul-runtime = { path = "../../core", version = "=0.1.0" }
+soul-runtime = { path = "../../core", version = "=0.2.0-rc.2" }

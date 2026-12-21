@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const [native, wasm] = process.argv.slice(2);
+const words = JSON.parse(readFileSync(native, 'utf8'));
+const {instance} = await WebAssembly.instantiate(readFileSync(wasm));
+const e = instance.exports;
+const actual = Array.from({length:e.fixture_word_count()}, (_, index)=>e.fixture_word(index)>>>0);
+assert.deepEqual(actual, words);
+assert.equal(e.fixture_word(actual.length)>>>0, 0xffffffff);
+assert.equal(words[0], 4);
+assert.deepEqual(words.slice(-5),[2,0,24,8,56]);
+assert.equal(words.length, 846);
+console.log(JSON.stringify({verdict:'pass',distinct_donor_laws:4,independent_target_references:2,qualification_words:words.length,closed_fixture_labels:8,held_output_comparisons:56,native_wasm_exact:true}));

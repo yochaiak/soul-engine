@@ -1,12 +1,8 @@
 # Third-party notices for SOUL Engine
 
-The [workspace lockfile](Cargo.lock) lists only the local packages `soul-runtime`, `soul-cli` and `soul-wasm` at 0.1.0. The source kit includes the [library](core/README.md), [adapter](wasm/src/lib.rs) and build inputs. The companion SOUL Research kit carries the reviewed binary and embeds it in its offline demo. This notice covers that binary. A locally built native command is a separate artifact.
+The [workspace lockfile](Cargo.lock) lists the local packages `soul-runtime`, `soul-cli` and `soul-wasm` at 0.2.0-rc.1. The separate examples also depend only on the delivered runtime. The [release candidate guide](docs/0.2.0-rc.1.md) gives the build parameters. Use the candidate's accompanying manifest for the exact binary hashes.
 
-## Identified module
-
-The reviewed `wasm32-unknown-unknown` module is **20,591 bytes**. Its SHA-256 is `eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7`. The copy in the companion HTML decodes to the identical bytes. This distribution build remaps local paths. The original study receipts identify their historical build separately.
-
-The module imports no host functions. The adapter still links Rust runtime code. A separate release rebuild with a linker map reproduced the exact digest. The map identified Rust standard-library, core and allocation symbols, allocator routines and two integer shift helpers. The [inventory](notices/rust-1.97.1/inventory.json) records those checks, source references, toolchain inputs and checksums. Optimization can inline or remove code. The map and inventory do not establish exhaustive attribution of each machine instruction.
+The original 0.1.0 distribution module was 20,591 bytes with SHA-256 `eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7`. The [historical linker inventory](notices/rust-1.97.1/inventory.json) concerns that binary. Preserve the included Rust copyright and license records when redistributing a module built with this toolchain.
 
 ## Rust runtime notices
 

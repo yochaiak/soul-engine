@@ -139,6 +139,21 @@ impl Engine {
     pub fn ranks(&self) -> impl Iterator<Item = u8> + '_ {
         self.active().iter().filter(|s| s.valid).map(|s| s.rank)
     }
+    pub(crate) fn observation_count(&self) -> u8 {
+        self.count
+    }
+    pub(crate) fn has_observed(&self, input: u8) -> bool {
+        input < ROWS as u8 && self.seen & (1u128 << input) != 0
+    }
+    pub(crate) fn unobserved_rows(&self) -> u128 {
+        !self.seen
+    }
+    pub(crate) fn single_family_witness(&self, input: u8, ones: u128) -> Option<u128> {
+        if input >= ROWS as u8 || self.selected[1].is_some() {
+            return None;
+        }
+        self.bases[0].witness(self.seen, ones, input)
+    }
     pub fn observe(&mut self, x: u8, y: u8) -> Result<(), Refusal> {
         if x >= ROWS as u8 || y > 1 {
             return Err(Refusal::Invalid);

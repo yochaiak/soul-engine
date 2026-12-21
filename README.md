@@ -4,7 +4,9 @@
 
 [Public roadmap](https://github.com/yochaiak/soul-research/issues/7) · [Engine 0.2.0-rc.2](https://github.com/yochaiak/soul-engine/releases/tag/v0.2.0-rc.2)
 
-[Try the experiment](https://yochaiak.github.io/soul-research/#experiment) · [Live lab](https://yochaiak.github.io/soul-research/soul-demo.html) · [SOUL Engine v0.1.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) · [SOUL Research](https://github.com/yochaiak/soul-research)
+[Try the experiment](https://yochaiak.github.io/soul-research/#experiment) · [Live lab](https://yochaiak.github.io/soul-research/soul-demo.html) · [Stable Engine v0.1.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) · [SOUL Research](https://github.com/yochaiak/soul-research)
+
+**0.2.0-rc.2** adds checked affine segments for exact projective programs and a separate JavaScript and WebAssembly example. The `soul` command and WebAssembly interface 1 expose the original interaction-profile learner. [Candidate guide and examples](docs/0.2.0-rc.2.md) · [Compatibility](COMPATIBILITY.md)
 
 **Build a program that can say “I don’t know.”** Give one Rust learner four observations and it can return an exact fraction. Give another learner one reading from a switch panel and it withholds the next answer. The source shows precisely what each learner is allowed to infer.
 

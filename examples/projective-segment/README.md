@@ -2,13 +2,12 @@
 
 This example builds a separate WebAssembly module. It keeps one learned program and current grid per module instance. JavaScript supplies current observation pairs, appends each supported learned stage, and reads exact values using `BigInt`. The optional module has no dependency on the original transfer ABI.
 
-From the repository root, use Rust 1.97.1 with `wasm32-unknown-unknown` installed and Node.js with WebAssembly and `BigInt` support.
+From the repository root, use Rust 1.97.1 with `wasm32-unknown-unknown` installed, Python 3.11 or newer, and Node.js with WebAssembly and `BigInt` support. The build command gives the module a reproducible virtual source root.
 
 ```sh
-cargo build --locked --offline --release --target wasm32-unknown-unknown \
-  --manifest-path examples/projective-segment/Cargo.toml
+python3 -B tools/build_wasm.py --projective-segment
 node examples/projective-segment/verify.mjs \
-  examples/projective-segment/target/wasm32-unknown-unknown/release/soul_portable_projective_segment.wasm
+  target/remapped-projective-segment/wasm32-unknown-unknown/release/soul_portable_projective_segment.wasm
 ```
 
 ```js

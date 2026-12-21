@@ -32,10 +32,11 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - name: Prepare the build target
+        id: toolchain
         run: |
-          rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown
+          rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown --component rust-src
           echo 'RUSTUP_TOOLCHAIN=1.97.1' >> "$GITHUB_ENV"
-      - name: Verify the candidate
+      - name: Verify the workspace and offline installation
         shell: bash
         run: |
           set -euo pipefail
@@ -43,12 +44,107 @@ jobs:
           python3 -B tools/check.py --wasm
           cargo run --locked --offline --manifest-path examples/embed/Cargo.toml
           cargo doc --locked --offline --workspace --no-deps
+          git diff --exit-code
+      - name: Fetch and verify the published 0.1.0 baseline
+        id: baseline
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/soul-wasm-baseline"
+          cd "$RUNNER_TEMP/soul-wasm-baseline"
+          release='https://github.com/yochaiak/soul-engine/releases/download/v0.1.0'
+          curl --fail --silent --show-error --location --retry 2 -o SOURCE.tar.gz "$release/SOURCE.tar.gz"
+          curl --fail --silent --show-error --location --retry 2 -o soul_wasm.wasm "$release/soul_wasm.wasm"
+          cat <<'SUMS' | sha256sum -c -
+          229f7fd9f81ba2415312cc9a653e359a542773775d3fdc691c62de2a7bb63679  SOURCE.tar.gz
+          eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7  soul_wasm.wasm
+          SUMS
+          tar -xzf SOURCE.tar.gz
+      - name: Verify the legacy Wasm ABI and native transfer replay
+        id: legacy_replay
+        if: ${{ !cancelled() && steps.baseline.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/soul-wasm-baseline"
+          candidate="$RUNNER_TEMP/soul-wasm-candidate"
+          cargo build --locked --offline --release --manifest-path "$baseline/soul-engine/Cargo.toml" --bin soul --target-dir "$baseline/target"
+          cargo build --locked --offline --release --bin soul --target-dir "$candidate"
           python3 -B tools/build_wasm.py
-          echo 'eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7  target/remapped/wasm32-unknown-unknown/release/soul_wasm.wasm' | sha256sum -c -
+          wasm=target/remapped/wasm32-unknown-unknown/release/soul_wasm.wasm
+          node tools/check_legacy_compatibility.mjs "$baseline/target/release/soul" "$candidate/release/soul" \
+            "$baseline/soul_wasm.wasm" "$wasm" "$baseline/soul-engine"
+      - name: Compare the rebuilt legacy Wasm with the published bytes
+        id: legacy_bytes
+        if: ${{ !cancelled() && steps.legacy_replay.outcome == 'success' }}
+        shell: bash
+        run: |
+          cmp "$RUNNER_TEMP/soul-wasm-baseline/soul_wasm.wasm" target/remapped/wasm32-unknown-unknown/release/soul_wasm.wasm
+      - name: Save the mismatching legacy build for diagnosis
+        if: ${{ !cancelled() && steps.legacy_bytes.outcome == 'failure' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: legacy-linux-wasm
+          path: target/remapped/wasm32-unknown-unknown/release/soul_wasm.wasm
+          if-no-files-found: error
+          retention-days: 1
+      - name: Verify the optional projective segment in Rust and Wasm
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo run --locked --offline -p soul-runtime --example projective_segment
+          python3 -B tools/check_projective_examples.py
+          python3 -B tools/build_wasm.py --projective-segment
+          node examples/projective-segment/verify.mjs \
+            target/remapped-projective-segment/wasm32-unknown-unknown/release/soul_portable_projective_segment.wasm
           git diff --exit-code
       - name: Rehearse a source build without publishing
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && steps.toolchain.outcome == 'success' }}
         run: |
           python3 -B tools/source_kit.py "$RUNNER_TEMP/SOURCE.tar.gz"
           python3 -B tools/source_kit.py "$RUNNER_TEMP/second.tar.gz"
           cmp "$RUNNER_TEMP/SOURCE.tar.gz" "$RUNNER_TEMP/second.tar.gz"
+      - name: Verify the published RC2 source and checksum
+        id: published_source
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && steps.toolchain.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/soul-rc2-receiver"
+          cd "$RUNNER_TEMP/soul-rc2-receiver"
+          release='https://github.com/yochaiak/soul-engine/releases/download/v0.2.0-rc.2'
+          archive='SOUL-Engine-0.2.0-rc.2-SOURCE.tar.gz'
+          curl --fail --silent --show-error --location --retry 2 -o "$archive" "$release/$archive"
+          curl --fail --silent --show-error --location --retry 2 -o SHA256SUMS "$release/SHA256SUMS"
+          printf '%s  %s\n' cb1716e24e343fe2c088392ec36f0371bce45846409fea8dbaeca6f4bd04bba4 SHA256SUMS \
+            | sha256sum -c -
+          expected="8d608ca8eb399b5f940d89b2ff4ee2135c270a8dbbe468419caf06f6d7f84813  $archive"
+          grep -Fx -- "$expected" SHA256SUMS
+          printf '%s\n' "$expected" | sha256sum -c -
+          tar -xzf "$archive"
+          test ! -e soul-engine/.git
+      - name: Install and replay the published RC2 archive in an isolated Linux network namespace
+        if: ${{ !cancelled() && steps.published_source.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -s):$(uname -m)" = Linux:x86_64
+          cd "$RUNNER_TEMP/soul-rc2-receiver/soul-engine"
+          uname -sm
+          rustc -vV
+          cargo --version
+          python3 --version
+          node --version
+          host_namespace=$(readlink /proc/self/ns/net)
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            env -i PATH="$PATH" HOME="$HOME" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
+            RUSTUP_TOOLCHAIN="$RUSTUP_TOOLCHAIN" HOST_NET_NAMESPACE="$host_namespace" bash -euc '
+              namespace=$(readlink /proc/self/ns/net)
+              interfaces=$(ip -o link show)
+              printf "Host namespace %s, receiver namespace %s\n%s\n" "$HOST_NET_NAMESPACE" "$namespace" "$interfaces"
+              test "$namespace" != "$HOST_NET_NAMESPACE"
+              test "$(printf "%s\n" "$interfaces" | awk "{print \$2}")" = "lo:"
+              exec python3 -B tools/check.py --wasm
+            '

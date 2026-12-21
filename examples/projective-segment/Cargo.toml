@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "soul-portable-projective-segment"
+version = "0.2.0-rc.2"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-only"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+soul-runtime = { path = "../../core" }
+
+[profile.release]
+strip = "symbols"

@@ -1,6 +1,8 @@
 # Releasing SOUL Engine
 
-The local check is the same check used for a proposed change. The workflow has read-only repository access. The manual action also builds two source archives and compares them. No workflow holds a production key, publishes or deploys anything.
+For the unsigned 0.2.0-rc.2 candidate, see the [candidate guide](docs/0.2.0-rc.2.md) and the accompanying source inventory and artifact hashes. The historical signature, identity and companion verification below applies to published 0.1.0.
+
+The workflow runs the local workspace check and reports the legacy and projective WebAssembly checks separately. It has read-only repository access. The manual action also builds two source archives and compares them. Publication, deployment and production signing take place outside this workflow.
 
 ```sh
 python3.11 -B tools/check.py --wasm

@@ -22,7 +22,7 @@ impl Basis {
             valid: true,
         }
     }
-    fn reduce(&self, x: u8, mut y: u8) -> (u128, u8) {
+    fn features(&self, x: u8) -> u128 {
         // All monomials whose variables are a subset of this input.
         let mut row = 1u128;
         let mut mask = x;
@@ -30,7 +30,10 @@ impl Basis {
             row |= row << (1 << mask.trailing_zeros());
             mask &= mask - 1
         }
-        row &= self.allowed;
+        row & self.allowed
+    }
+    fn reduce(&self, x: u8, mut y: u8) -> (u128, u8) {
+        let mut row = self.features(x);
         while row != 0 {
             let p = row.trailing_zeros() as usize;
             let old = self.pivots[p];
@@ -63,5 +66,45 @@ impl Basis {
         } else {
             UNKNOWN
         }
+    }
+
+    /// Construct an observation-only parity certificate on demand. The
+    /// normal elimination path never allocates or updates provenance rows.
+    pub(super) fn witness(&self, seen: u128, ones: u128, query: u8) -> Option<u128> {
+        let mut pivots = [0u128; ROWS];
+        let mut supports = [0u128; ROWS];
+        let mut pending = seen;
+        while pending != 0 {
+            let input = pending.trailing_zeros() as u8;
+            let bit = 1u128 << input;
+            let mut row = self.features(input);
+            let mut support = bit;
+            pending &= pending - 1;
+            while row != 0 {
+                let pivot = row.trailing_zeros() as usize;
+                if pivots[pivot] == 0 {
+                    pivots[pivot] = row;
+                    supports[pivot] = support;
+                    break;
+                }
+                row ^= pivots[pivot];
+                support ^= supports[pivot];
+            }
+            if row == 0 && (support & ones).count_ones() % 2 != 0 {
+                return Some(support);
+            }
+        }
+
+        let mut row = self.features(query);
+        let mut support = 0u128;
+        while row != 0 {
+            let pivot = row.trailing_zeros() as usize;
+            if pivots[pivot] == 0 {
+                return None;
+            }
+            row ^= pivots[pivot];
+            support ^= supports[pivot];
+        }
+        Some(support)
     }
 }

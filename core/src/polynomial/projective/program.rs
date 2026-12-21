@@ -2,6 +2,8 @@ use super::{coordinate, gcd, product, Fraction, ProjectiveError, ProjectiveLaw};
 
 mod directional;
 pub use directional::{MAX_PROJECTIVE_GUARD_ROWS, ProjectiveDirectionalPlan};
+mod segment;
+pub use segment::{ProjectiveSegment, ProjectiveSegmentError, ProjectiveSegmentPlan, ProjectiveSegmentValues};
 
 pub const MAX_PROJECTIVE_PROGRAM_STEPS: usize = 8;
 

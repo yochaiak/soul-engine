@@ -6,6 +6,7 @@ mod calibration;
 pub use calibration::{find_projective_donor_codebook, infer_projective_calibrations, projective_roster_reflection, MAX_PROJECTIVE_CALIBRATION_ASSIGNMENTS, MAX_PROJECTIVE_ROSTER_LAWS, MAX_PROJECTIVE_ROSTER_PROBES, ProjectiveAffineCalibration, ProjectiveCalibratedCodebook, ProjectiveCalibrationAssignment, ProjectiveCalibrationInquiry, ProjectiveCalibrationStatus, ProjectiveCandidateProposal, ProjectiveConditionalMatch, ProjectiveDonorCodebook, ProjectiveReflectionStatus, ProjectiveRosterError};
 mod program;
 pub use program::{MAX_PROJECTIVE_GUARD_ROWS, MAX_PROJECTIVE_PROGRAM_STEPS, ProjectiveDirectionalPlan, ProjectivePlan, ProjectiveProgram, ProjectiveProgramLengthError};
+pub use program::{ProjectiveSegment, ProjectiveSegmentError, ProjectiveSegmentPlan, ProjectiveSegmentValues};
 mod transfer;
 pub use transfer::{PROJECTIVE_CANDIDATE_ENVELOPE_BYTES, ProjectiveCandidatePermit, ProjectiveTransferError, ProjectiveTransferInstance, ProjectiveTransferInspection, ProjectiveTransferOrigin};
 

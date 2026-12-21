@@ -4,6 +4,7 @@
 
 [Release candidate guide and examples](docs/0.2.0-rc.1.md) · [Compatibility](COMPATIBILITY.md)
 
+This development snapshot also includes the [checked projective segment API and example](docs/PROJECTIVE-SEGMENTS.md).
 
 # SOUL Engine
 

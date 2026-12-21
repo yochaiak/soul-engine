@@ -8,6 +8,7 @@ pub use composition_prefix::{CompositionCompilationError, CompositionPrefixPlan}
 mod equivalence;
 pub use equivalence::{CompositionCandidate, CompositionEquivalenceCertificate, CompositionEquivalenceSearch};
 mod projective;
+pub use projective::{ProjectiveSegment, ProjectiveSegmentError, ProjectiveSegmentPlan, ProjectiveSegmentValues};
 pub use projective::{find_projective_donor_codebook, infer_projective_calibrations, projective_roster_reflection, MAX_PROJECTIVE_CALIBRATION_ASSIGNMENTS, MAX_PROJECTIVE_ROSTER_LAWS, MAX_PROJECTIVE_ROSTER_PROBES, ProjectiveAffineCalibration, ProjectiveCalibratedCodebook, ProjectiveCalibrationAssignment, ProjectiveCalibrationInquiry, ProjectiveCalibrationStatus, ProjectiveCandidateProposal, ProjectiveConditionalMatch, ProjectiveDonorCodebook, ProjectiveReflectionStatus, ProjectiveRosterError};
 pub use projective::{MAX_PROJECTIVE_GUARD_ROWS, MAX_PROJECTIVE_PROGRAM_STEPS, PROJECTIVE_CANDIDATE_ENVELOPE_BYTES, ProjectiveCandidatePermit, ProjectiveDirectionalPlan, ProjectiveError, ProjectiveLaw, ProjectiveLearner, ProjectivePlan, ProjectiveProgram, ProjectiveProgramLengthError, ProjectiveTransferError, ProjectiveTransferInstance, ProjectiveTransferInspection, ProjectiveTransferOrigin};
 

@@ -1,14 +1,31 @@
-# Scoped experimental transfer in the private portable Engine
+# Scoped experimental Boolean transfer
 
-The four-file controlled-transfer implementation and its independent contract test are reconciled byte-for-byte from the previously reviewed Engine 0.1.0 source (private original `Soul-Workspace/SOUL-PRIVATE/soul-engine/core/src/transfer`, checked against the existing RC03 curated Engine copy). No release source is modified. Existing exact seven-switch learning is retained. The new `authorized_transfer` module is an additive host boundary above it, dependency-free and allocation-free. This is a private development candidate; no public change or application deployment follows.
+The Rust `authorized_transfer` module adds an explicit host-authorization boundary around the exact seven-switch learner. It is available in the 0.2.0 source distribution. The stable command and WebAssembly interface 1 exchange only the [four-byte interaction profile](../COMPATIBILITY.md). A scoped envelope is an opt-in Rust interface.
 
-A learner derives its own four-byte interaction-order profile from nine completed synthetic Boolean lessons. Host inspection of the profile can lead to an explicit grant for one source and one recipient in one scope, with expected profile and monotone generation. `Permit` is a caller-verified grant descriptor, not a credential or signature. The core cannot verify human approval or authenticate transport; a trusted host verifies, stores and passes authorization explicitly. Source and recipient are host-assigned distinct opaque nonzero integers. No device selection, network discovery, private content, raw lessons, query history or answer table is transferred. The wire is exactly 44 bytes, header `SULK`, version one, three reserved zero bytes; little-endian scope/source/recipient/generation followed by the exact four-byte existing profile. Unknown headers, length, mismatched authorization/profile, active or stale grant, and kernel refuses leave state unchanged. Export only permits the source's *own* learned profile; an imported hypothesis cannot be forwarded as learned knowledge.
+A learner derives its own four-byte interaction-order profile from nine completed Boolean lessons. The host verifies the actual grant and creates a `Permit` for a single source, recipient, scope, expected profile and generation. Authorization and transport trust belong to that host. Only the source's own learned profile is eligible for export. Current observations, prediction witnesses, lessons and answers remain local.
+
+| Byte offsets | Meaning |
+| --- | --- |
+| 0–3 | ASCII `SULK` |
+| 4 | Envelope version 1 |
+| 5–7 | Reserved bytes, each zero |
+| 8–15, 16–23, 24–31, 32–39 | Scope, source, recipient and generation, each an unsigned 64-bit little-endian value |
+| 40–43 | Exact [`interaction-profile/1` bytes](../contracts/interaction-profile-1.schema.json) |
+
+Version 1 accepts exactly 44 bytes. The host assigns nonzero identifiers and must distinguish source from recipient. Generation must be nonzero and newer than the recipient's host-supplied floor. Extensions to the layout require another supported version. Reserved bytes, trailing bytes and unknown versions are refused. A refused import leaves the selected family, evidence and generation unchanged. Each recipient accepts at most one active grant at a time.
 
 Current target observations remain confined to the recipient. `conditional_prediction` exposes a mathematical prediction from the transferred family conditioned on currently observed rows; even valid and explicitly authorized profiles can be misleading and the result must not enter verified factual memory without independent current evidence. Explicit `revoke` identifies the actual active grant, clears target observations/reductions, restores the recipient's own training or cold state, and returns the generation floor. Host persists that floor across process restart; reopening an instance with the preserved floor rejects stale reimport. Rollback of the host's authorization store is outside the core's trust boundary. The library performs no implicit I/O or durable persistence. Consumer integration requires independent permission, source scope and current-outcome verification.
 
 The actual synthetic transfer tests derive a donor profile from nine lessons, transfer it to an isolated recipient with matched authorization, observe eight current rows of another parity task, compare 128 predictions with direct ground truth, and compare the cold recipient. A counterexample uses a quadratic task satisfying the first eight observations: the valid transferred linear family predicts a wrong hidden value, then withholds when contradicted. Wrong recipient/scope, corruption in each envelope byte, truncation, stale replay after revocation and restart are checked. No generalization or economic superiority is asserted by these contract fixtures.
 
-Reproduction: `cargo test --manifest-path core/Cargo.toml --offline --locked --test authorized_transfer`; `cargo test --manifest-path core/Cargo.toml --offline --locked --test transfer_contract`. Native and Wasm use the same crate. The private portability harness in `research/authorized_transfer_portable` passed exact native/Wasm parity on the same real scoped transfer and misleading case. A released adapter still requires its own host authorization and compatibility review.
+The [native process fixture](tests/authorized_process_transfer.rs) starts a donor and two successive recipient processes. It checks the 44-byte export, scoped and version refusals, and all 128 conditional predictions after separately supplying target observations. It revokes the first grant, saves the returned floor in a trusted test directory and verifies a fresh recipient refuses the old grant before recovering the same predictions under a newer grant. It also checks that a denied revocation preserves active evidence and that a successful revocation restores the local family. The fixture models a completed revocation followed by a process restart. The host owns durable authorization storage and must preserve the generation floor before making transferred state available beyond the session.
+
+Run the scoped process test and the two in-process contract suites offline:
+
+```sh
+cargo test --locked --offline -p soul-runtime --test authorized_process_transfer
+cargo test --locked --offline -p soul-runtime --test authorized_transfer --test transfer_contract
+```
 
 
 ## Read-only conditional prediction inspection

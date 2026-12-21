@@ -20,7 +20,9 @@ def main():
         package = ['-p', 'soul-wasm']
         module = 'soul_wasm.wasm'
 
-    sysroot = subprocess.check_output(['rustc', '--print', 'sysroot'], text=True).strip()
+    sysroot = Path(subprocess.check_output(['rustc', '--print', 'sysroot'], text=True).strip())
+    if not (sysroot / 'lib/rustlib/src/rust/library/std/src/lib.rs').is_file():
+        raise SystemExit('Install rust-src for the active Rust toolchain before building distribution Wasm.')
     flags = [f'--remap-path-prefix={sysroot}=/rust-toolchain', f'--remap-path-prefix={root}=/soul-engine']
     env = dict(os.environ, CARGO_TARGET_DIR=str(target), CARGO_ENCODED_RUSTFLAGS=chr(31).join(flags))
     subprocess.run(['cargo', 'build', '--locked', '--offline', '--release', *package,

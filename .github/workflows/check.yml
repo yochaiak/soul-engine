@@ -34,7 +34,7 @@ jobs:
       - name: Prepare the build target
         id: toolchain
         run: |
-          rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown
+          rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown --component rust-src
           echo 'RUSTUP_TOOLCHAIN=1.97.1' >> "$GITHUB_ENV"
       - name: Verify the workspace and offline installation
         shell: bash

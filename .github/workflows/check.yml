@@ -81,6 +81,14 @@ jobs:
         shell: bash
         run: |
           cmp "$RUNNER_TEMP/soul-wasm-baseline/soul_wasm.wasm" target/remapped/wasm32-unknown-unknown/release/soul_wasm.wasm
+      - name: Verify interrupted host migration and exact rollback
+        if: ${{ !cancelled() && steps.legacy_replay.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -IBS examples/host-migration/check_migration.py \
+            "$RUNNER_TEMP/soul-wasm-baseline/target/release/soul" \
+            "$RUNNER_TEMP/soul-wasm-candidate/release/soul"
       - name: Save the mismatching legacy build for diagnosis
         if: ${{ !cancelled() && steps.legacy_bytes.outcome == 'failure' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

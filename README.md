@@ -33,6 +33,10 @@ The [complete client](examples/embed/src/main.rs) imports `soul_runtime` from a 
 
 For the second line, two possible explanations of the observed switch setting still disagree about the unseen setting. The client checks for `UNKNOWN` and handles a duplicate. In your own code, catch rejected inputs before updating application state.
 
+## Load the published Wasm from JavaScript
+
+The [offline JavaScript example](examples/legacy-wasm/README.md) runs a caller-provided `soul_wasm.wasm` in Node or a browser without a package install. It checks the interface, keeps each learner separate and distinguishes withheld predictions from refused operations.
+
 ## Transfer four bytes between native processes
 
 The [terminal walkthrough](docs/TRANSFER.md) uses Python 3.11+ to coordinate separate copies of the compiled program.

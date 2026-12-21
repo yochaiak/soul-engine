@@ -64,6 +64,8 @@ def check(path, wasm):
         run('cargo', 'build', *FLAGS, '--release', '-p', 'soul-wasm',
             '--target', 'wasm32-unknown-unknown')
         run('node', 'wasm/tests/parity.mjs')
+        run('node', EXAMPLES / 'legacy-wasm' / 'verify.mjs',
+            path / 'target/wasm32-unknown-unknown/release/soul_wasm.wasm')
     else:
         print('Wasm parity was not requested. Use --wasm to check it.')
 

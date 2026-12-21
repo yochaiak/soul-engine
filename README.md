@@ -10,7 +10,7 @@
 
 **Build a program that can say “I don’t know.”** Give one Rust learner four observations and it can return an exact fraction. Give another learner one reading from a switch panel and it withholds the next answer. The source shows precisely what each learner is allowed to infer.
 
-[Run a client](docs/QUICKSTART.md) · [Explore the API](docs/API.md) · [Read the transfer mechanism](docs/TRANSFER.md) · [Work on a first task](CONTRIBUTING.md) · [Sponsor on GitHub](https://github.com/sponsors/yochaiak)
+[Run a client](docs/QUICKSTART.md) · [Replay scoped host recovery](examples/scoped-host/README.md) · [Explore the API](docs/API.md) · [Read the transfer mechanism](docs/TRANSFER.md) · [Work on a first task](CONTRIBUTING.md) · [Sponsor on GitHub](https://github.com/sponsors/yochaiak)
 
 Yochai Akoka created SOUL to investigate whether intelligence can emerge from mathematics alone. This portable library and **SOUL Research** form the first release. The later **SOULDEX** application consumes a pinned copy. Research and Engine welcome independent checks and contributions.
 

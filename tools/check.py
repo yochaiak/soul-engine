@@ -30,6 +30,7 @@ def check(path, wasm):
             raise RuntimeError(f'Nonlocal source {manifest}')
 
     run('cargo', 'test', *FLAGS, '--workspace')
+    run('cargo', 'test', *FLAGS, '--manifest-path', EXAMPLES / 'scoped-host' / 'Cargo.toml')
     run('cargo', 'run', *FLAGS, '-p', 'soul-runtime', '--example',
         'projective_calibration_workload', '--', '32', 'revised', '1')
     run('cargo', 'install', *FLAGS, '--path', 'cli', '--root', path / 'install')

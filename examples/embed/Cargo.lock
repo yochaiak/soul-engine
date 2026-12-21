@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "soul-first-client"
-version = "0.1.0"
+version = "0.2.0-rc.1"
 dependencies = [
  "soul-runtime",
 ]
 
 [[package]]
 name = "soul-runtime"
-version = "0.1.0"
+version = "0.2.0-rc.1"

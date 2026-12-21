@@ -1,10 +1,10 @@
 # Compatibility and integration
 
-This source release groups the Rust library, command and WebAssembly adapter in a single workspace at **0.1.0**. The packages have `publish = false`. Use the source manifest and exact artifact digests to identify a build. A package version by itself can identify multiple development revisions.
+This source release groups the Rust library, command and WebAssembly adapter in a single workspace at **0.2.0-rc.1**. The packages have `publish = false`. Use the source manifest and exact artifact digests to identify a build. A package version by itself can identify multiple development revisions.
 
 | Surface | Compatibility in this kit |
 | --- | --- |
-| Rust `soul-runtime` | Existing public numerical modules plus the new `transfer` module. Compile against the delivered source. Rust layout and raw memory are outside the interchange contract. |
+| Rust `soul-runtime` | Existing numerical and interaction-profile APIs plus the new exact projective and explicit authorization interfaces. Update an exact dependency pin to the candidate version and compile against the delivered source. Rust layout and raw memory are outside the interchange contract. |
 | Native `soul` | Preserves `affine`, `discover` and `relate` from the historical `soul-core`. Update executable paths in old scripts. There is no second executable alias. A legacy usage diagnostic for an unrecognized verb still names `soul-core`. |
 | Native learner | [Line protocol](docs/API.md#persistent-command-mode) on standard streams, without arguments. A process owns one history. A refused command returns `error`. |
 | Wasm interface 1 | [Scalar calls](contracts/wasm-1.md). No pointer protocol. Successful training returns the individual lesson mask in Wasm and the cumulative mask and count on the CLI. |
@@ -24,3 +24,7 @@ Desktop 0.72.0 at 0ea6560 uses deterministic literal document lookup and the exi
 ## Cycle 13 boundary
 
 The separately evaluated SOULDEX 0.73.0 build at `6ce6769641e46647255e6fd6f2731605968dfbd6` adds deterministic Word arithmetic. Research revision `9e0d960c39fd770993ac5064deff63655bada7b7` archives generated inquiry strategies. Neither changes the four-byte format, the numerical runtime or its verification boundary. The accompanying Research lab fixes a direction label on reveal. Old receipts replay unchanged.
+
+## Projective candidate interfaces
+
+The original four-byte interaction profile and Wasm interface 1 retain their own contracts. The fixed authorized and projective candidate envelopes have different formats, scope and generation requirements. They do not carry current observations. The projective Rust API and separate WebAssembly examples are described in the [candidate guide](docs/0.2.0-rc.1.md).

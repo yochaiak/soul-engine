@@ -9,8 +9,10 @@
 
 pub mod affine;
 pub mod affine_keys;
+pub mod authorized_transfer;
 pub mod polynomial;
 pub mod relations;
+pub mod transfer;
 
 /// Maximum number of accepted pulses in one independent replay.
 pub const STEPS: usize = 16;
@@ -409,5 +411,3 @@ mod tests {
         }
     }
 }
-
-pub mod transfer;

@@ -1,5 +1,8 @@
 # Releasing SOUL Engine
 
+For the unsigned 0.2.0-rc.1 candidate, see the [candidate guide](docs/0.2.0-rc.1.md) and the accompanying source inventory and artifact hashes. The historical signature, identity and companion verification below applies to published 0.1.0.
+
+
 The local check is the same check used for a proposed change. The workflow has read-only repository access. The manual action also builds two source archives and compares them. No workflow holds a production key, publishes or deploys anything.
 
 ```sh

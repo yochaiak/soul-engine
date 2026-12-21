@@ -16,6 +16,6 @@ If it is already public, give the location privately without quoting the content
 
 ## Response and recovery
 
-The founder handles reports in batches and may suspend distribution or affected claims immediately. Security reports are accepted for 0.1.0. There is no guaranteed response time. Track [current scope](MAINTAINERS.md). Affected users should disable the operation and keep their evidence and backups private. Only return to a previously verified compatible release if the state format permits recovery.
+The founder handles reports in batches and may suspend distribution or affected claims immediately. Security reports are accepted for 0.2.0 and the historical 0.1.0 release. There is no guaranteed response time. Track [current scope](MAINTAINERS.md). Affected users should disable the operation and keep their evidence and backups private. Only return to a previously verified compatible release if the state format permits recovery.
 
 The maintainer should contain exposure, identify affected versions, privately coordinate remediation, verify a regression check and publish a dated advisory with safe steps and optional credit. Preserve the superseded version record. If signing material is compromised, suspend promotion and verify a revocation and replacement through an independent trust channel. A matching checksum alone cannot authenticate a publisher.

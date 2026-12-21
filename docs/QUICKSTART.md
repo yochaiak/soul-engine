@@ -1,6 +1,8 @@
 # Build a first client
 
-Start at the Engine root. You need Rust, Cargo and a host linker already installed. This path works with the network disconnected. It never writes into your system executable directory.
+Get the 0.2.0 source archive from the [official release](https://github.com/yochaiak/soul-engine/releases/tag/v0.2.0) and [verify it](../RELEASE.md#verify-the-020-source-and-wasm). Extract it into an empty directory and start at the extracted `soul-engine` root.
+
+You need Rust, Cargo and a host linker already installed. The following commands work with the network disconnected and use directories inside the extracted source tree.
 
 ```sh
 cargo run --offline --locked --manifest-path examples/embed/Cargo.toml
@@ -10,16 +12,18 @@ The [consumer](../examples/embed/src/main.rs) receives four points, reports `13/
 
 ## Prefer a shell?
 
+Use an empty `target/local` directory for the standalone command.
+
 ```sh
-cargo build --release --locked --offline -p soul-cli
-target/release/soul discover 1 -2 < examples/quadratic.txt
-target/release/soul discover < examples/refusal.txt
+cargo install --locked --offline --path cli --root ./target/local
+./target/local/bin/soul discover 1 -2 < examples/quadratic.txt
+./target/local/bin/soul discover < examples/refusal.txt
 ```
 
 The last command is meant to exit with code 1 and print `observation refused: Inconsistent`. Do not pipe the refused result to a downstream calculation. For a successful persistent session, try the following.
 
 ```sh
-printf 'size\nobserve 0 1\npredict\n' | target/release/soul
+printf 'size\nobserve 0 1\npredict\n' | ./target/local/bin/soul
 ```
 
 Read the first number as the byte size of this Engine instance. Read the next line as acceptance. The final line gives rank and the 128 labels in setting order. A question mark means the evidence does not fix that light.

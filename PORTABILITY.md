@@ -1,6 +1,6 @@
 # Building and checking SOUL Engine offline
 
-The source kit has three Rust 2021 packages and one lockfile. All declared Cargo dependencies resolve inside this directory. Bring a local Rust toolchain, Cargo and a working host linker before disconnecting. They are external prerequisites. No account, model, application checkout or package registry is needed to run an example.
+The source kit has three Rust 2021 workspace packages with a shared lockfile. Standalone examples have their own lockfiles. All declared Cargo dependencies resolve inside this directory. Bring a local Rust toolchain, Cargo and a working host linker before disconnecting. No account, model, application checkout or package registry is needed to run an example.
 
 ## One local build
 
@@ -46,11 +46,13 @@ node wasm/tests/parity.mjs
 
 The module is `target/wasm32-unknown-unknown/release/soul_wasm.wasm`. Configure `CARGO_TARGET_DIR` consistently for Cargo and Node when using a custom build directory. [The ABI contract](contracts/wasm-1.md) describes every call. The checked build has no imported symbols. Give each learner its own unshared memory.
 
-## What has run
+## Release and historical measurements
 
-The candidate checks used Rust and Cargo 1.97.1, Python 3.14.6 and Node 22.19.0 on a single Apple Silicon Mac. These are recorded versions, without a claim about the minimum Rust or Node version.
+For 0.2.0, use Rust and Cargo 1.97.1, Python 3.11 or newer, Node.js with WebAssembly support and the `wasm32-unknown-unknown` target. Add the `rust-src` component to reproduce the distribution module. See `CHECKS.json` in the [0.2.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.2.0) for the qualification of that particular archive and its execution targets.
 
-| Target | Evidence for this release |
+The earlier platform survey used Rust and Cargo 1.97.1, Python 3.14.6 and Node 22.19.0 on a single Apple Silicon Mac. These are recorded versions.
+
+| Target | Evidence from the earlier survey |
 | --- | --- |
 | `aarch64-apple-darwin` | Native library tests, CLI source installation, numerical examples, transfer, removal and replay. |
 | `wasm32-unknown-unknown` | Library and adapter built. Transfer executed in Node on the same Mac. |

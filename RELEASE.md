@@ -1,17 +1,43 @@
 # Releasing SOUL Engine
 
-For the unsigned 0.2.0-rc.2 candidate, see the [candidate guide](docs/0.2.0-rc.2.md) and the accompanying source inventory and artifact hashes. The historical signature, identity and companion verification below applies to published 0.1.0.
+## Verify the 0.2.0 source and Wasm
 
-The workflow runs the local workspace check and reports the legacy and projective WebAssembly checks separately. It has read-only repository access. The manual action also builds two source archives and compares them. Publication, deployment and production signing take place outside this workflow.
+Retrieve `SOUL-Engine-0.2.0-SOURCE.tar.gz`, `soul_wasm.wasm`, `SHA256SUMS`, `SOURCE-FILES.json` and `CHECKS.json` from the [official 0.2.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.2.0). The source inventory lists the files inside the archive and the check record identifies the source commit and qualified builds.
+
+On macOS use `shasum -a 256 -c SHA256SUMS`. On Linux use `sha256sum -c SHA256SUMS`. Inspect the contents with `tar -tzf SOUL-Engine-0.2.0-SOURCE.tar.gz` before extracting into an empty directory.
+
+Checksums establish integrity against a trusted digest. Confirm the digest through a separately authenticated channel when publisher identity is required. Detached signatures and authorization records cover only the exact version and files they identify. The [signed 0.1.0 procedure](#verify-010-and-its-companion) applies to the historical release.
+
+## Reproduce the release archive
+
+The workflow runs the local workspace check and reports the legacy and projective WebAssembly checks separately. It has read-only repository access. The manual action also builds two source archives and compares them. Publication, deployment and any production signing take place outside this workflow.
 
 ```sh
 python3.11 -B tools/check.py --wasm
-python3.11 -B tools/source_kit.py ../SOURCE.tar.gz
+git diff --exit-code HEAD
+python3.11 -B tools/source_kit.py ../SOUL-Engine-0.2.0-SOURCE.tar.gz
 ```
 
-Use a clean checkout. The destination must be absent. Inspect the complete list with `tar -tzf ../SOURCE.tar.gz` before extracting into an empty directory. Compare the digest with independently authenticated release metadata. Production signing belongs to the maintainer. Preserve the exact source archive, lockfiles, notices, receipts and checks together. Never overwrite published versions. Withdraw an affected version, identify the bad digest, describe the safe action and publish a distinct corrected version.
+Use a clean checkout of the release tag. The output path must be absent. Compare the resulting source archive digest with the release digest and run the offline installation and examples from a separate extraction of the delivered archive. Production signing belongs to the maintainer. Preserve the exact source archive, lockfiles, notices, receipts and checks together. Never overwrite published versions. Withdraw an affected version, identify the bad digest, describe the safe action and publish a distinct corrected version.
 
-The distribution build uses the [documented remapping](THIRD_PARTY_NOTICES.md). Confirm the exact module digest and require the paired Research kit to reproduce it.
+## Repeat the 0.1.0 comparison
+
+Start at the 0.2.0 source root. Download [the published 0.1.0 source and Wasm](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) as `../historical-0.1.0/SOURCE.tar.gz` and `../historical-0.1.0/soul_wasm.wasm`. Verify the historical source digest `229f7fd9f81ba2415312cc9a653e359a542773775d3fdc691c62de2a7bb63679` and module digest `eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7` before extraction. The commands use Rust 1.97.1 with `rust-src` and the `wasm32-unknown-unknown` target, Python 3.11 or newer and Node.js.
+
+```sh
+historical=../historical-0.1.0
+tar -xzf "$historical/SOURCE.tar.gz" -C "$historical"
+cargo build --locked --offline --release --bin soul \
+  --manifest-path "$historical/soul-engine/Cargo.toml" --target-dir "$historical/target"
+cargo build --locked --offline --release --bin soul
+python3 -B tools/build_wasm.py
+wasm=target/remapped/wasm32-unknown-unknown/release/soul_wasm.wasm
+cmp "$historical/soul_wasm.wasm" "$wasm"
+node tools/check_legacy_compatibility.mjs "$historical/target/release/soul" \
+  target/release/soul "$historical/soul_wasm.wasm" "$wasm" "$historical/soul-engine"
+```
+
+The [distribution build](THIRD_PARTY_NOTICES.md) remaps source paths. The replay checks numerical output, the Wasm ABI and accepted and refused handoffs through separate instances. [Run the optional projective checks separately](docs/0.2.0-rc.2.md#build-and-verify-offline).
 
 ## Maintenance
 

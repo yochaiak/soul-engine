@@ -136,13 +136,18 @@ impl ProjectiveLaw {
         Ok(law)
     }
 
-    fn evaluate_fraction(&self, input: Fraction) -> Result<Fraction, ProjectiveError> {
+    fn evaluate_pair(&self, input: Fraction) -> Result<(i128, i128), ProjectiveError> {
         let [a, b, c, d] = self.coefficients;
         let numerator = dot(a, input.n, b, input.d)?;
         let denominator = dot(c, input.n, d, input.d)?;
         if denominator == 0 {
             return Err(ProjectiveError::Pole);
         }
+        Ok((numerator, denominator))
+    }
+
+    fn evaluate_fraction(&self, input: Fraction) -> Result<Fraction, ProjectiveError> {
+        let (numerator, denominator) = self.evaluate_pair(input)?;
         Ok(Fraction::new(numerator, denominator)?)
     }
 

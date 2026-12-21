@@ -1,4 +1,4 @@
-use super::{coordinate, gcd, product, Fraction, ProjectiveError, ProjectiveLaw};
+use super::{coordinate, gcd, negate, product, Fraction, ProjectiveError, ProjectiveLaw};
 
 mod directional;
 pub use directional::{MAX_PROJECTIVE_GUARD_ROWS, ProjectiveDirectionalPlan};
@@ -86,6 +86,36 @@ fn row_bounds(matrix: [i128; 4], n: u128, d: u128) -> Result<(u128, u128), Proje
     Ok((magnitude_bound(a, b, n, d)?, magnitude_bound(c, e, n, d)?))
 }
 
+fn has_power_of_two_determinant([a, b, c, d]: [i128; 4]) -> bool {
+    a.checked_mul(d)
+        .zip(b.checked_mul(c))
+        .and_then(|(ad, bc)| ad.checked_sub(bc))
+        .is_some_and(|value| value.unsigned_abs().is_power_of_two())
+}
+
+fn evaluate_compiled(
+    law: &ProjectiveLaw,
+    input: Fraction,
+    power_of_two_determinant: bool,
+) -> Result<Fraction, ProjectiveError> {
+    if !power_of_two_determinant {
+        return law.evaluate_fraction(input);
+    }
+    let (mut n, mut d) = law.evaluate_pair(input)?;
+    // The adjugate maps this pair to det(M) times the primitive input.
+    // Its common divisor therefore divides det(M) and is a power of two.
+    if (n | d) & 1 == 0 {
+        let shift = (n | d).trailing_zeros();
+        n >>= shift;
+        d >>= shift;
+    }
+    if d < 0 {
+        n = negate(n)?;
+        d = negate(d)?;
+    }
+    Ok(Fraction { n, d })
+}
+
 /// Optional exact compilation of a partial projective program. Prefix poles
 /// are retained even when subsequent matrix multiplication cancels them.
 /// The checked sequential evaluator remains authoritative outside a proved
@@ -97,6 +127,7 @@ pub struct ProjectivePlan {
     poles: [(i128, i128); MAX_PROJECTIVE_PROGRAM_STEPS],
     pole_count: usize,
     safe_bound: u128,
+    power_of_two_determinant: bool,
 }
 
 impl ProjectivePlan {
@@ -136,6 +167,7 @@ impl ProjectivePlan {
             poles,
             pole_count,
             safe_bound: i128::MAX as u128 / max_bound,
+            power_of_two_determinant: has_power_of_two_determinant(matrix),
         })
     }
 
@@ -170,8 +202,55 @@ impl ProjectivePlan {
             if self.poles().binary_search(&(input.n, input.d)).is_ok() {
                 return Err(ProjectiveError::Pole);
             }
-            self.final_law.evaluate_fraction(input)?
+            evaluate_compiled(&self.final_law, input, self.power_of_two_determinant)?
         };
         Ok((value.n, value.d))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compiled_dyadic_normalization_matches_checked_fraction() {
+        for matrix in [
+            [1, 0, 0, 1],
+            [1, 0, 0, -1],
+            [2, 0, 0, 1],
+            [0, 2, 1, 0],
+            [3, 1, 1, 3],
+            [1, 0, 0, i128::MIN],
+        ] {
+            assert!(has_power_of_two_determinant(matrix));
+            let law = ProjectiveLaw { coefficients: matrix };
+            for (n, d) in (-12..=12).flat_map(|n| (-12..=12).map(move |d| (n, d))).chain([
+                (i128::MIN, 1), (i128::MAX, 1), (i128::MIN, i128::MIN),
+                (i128::MAX, i128::MIN), (0, i128::MIN),
+            ]) {
+                if let Ok(input) = coordinate((n, d)) {
+                    assert_eq!(evaluate_compiled(&law, input, true), law.evaluate_fraction(input));
+                }
+            }
+        }
+        assert!(!has_power_of_two_determinant([3, 0, 0, 1]));
+        assert!(!has_power_of_two_determinant([i128::MAX, 0, 0, 2]));
+    }
+
+    #[test]
+    fn both_plan_entry_points_keep_literal_domain_and_overflow() {
+        let reciprocal_gain = ProjectiveLaw { coefficients: [0, 1, 2, 0] };
+        let reciprocal = ProjectiveLaw { coefficients: [0, 1, 1, 0] };
+        let program = ProjectiveProgram::from_law(reciprocal_gain).followed_by(reciprocal).unwrap();
+        let compiled = ProjectivePlan::compile(&program).unwrap();
+        let directional = ProjectiveDirectionalPlan::compile(&program).unwrap();
+        for input in [
+            (0, 3), (1, 0), (2, 3), (-2, -3), (6, 3), (1, 2),
+            (i128::MAX, 1), (i128::MIN, 1), (i128::MIN, i128::MIN),
+        ] {
+            let literal = program.evaluate_rational(input.0, input.1);
+            assert_eq!(compiled.evaluate_rational(input.0, input.1), literal);
+            assert_eq!(directional.evaluate_rational(input.0, input.1), literal);
+        }
     }
 }

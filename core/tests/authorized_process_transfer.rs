@@ -16,6 +16,7 @@ const NEXT: u64 = FIRST + 1;
 const PROFILE: [u8; 4] = [1, 7, 9, 2];
 const LOCAL: [u8; 4] = [1, 7, 9, 4];
 const PHASE: &str = "SOUL_ENGINE_TEST_AUTHORIZED_PROCESS_PHASE";
+const HISTORICAL: &str = "SOUL_ENGINE_TEST_AUTHORIZED_HISTORICAL_EXE";
 
 struct Scratch(PathBuf);
 
@@ -185,6 +186,7 @@ fn run_process(executable: &Path, scratch: &Scratch, phase: &str) {
             "--nocapture",
         ])
         .env(PHASE, phase)
+        .env_remove(HISTORICAL)
         .current_dir(&scratch.0)
         .output()
         .unwrap();
@@ -211,6 +213,15 @@ fn verify_wire(dir: &Path, name: &str, generation: u64) {
     assert_eq!(wire[40..], [1, 7, 9, 2]);
 }
 
+fn exchange(donor: &Path, receiver: &Path, recovered: &Path) {
+    let scratch = Scratch::new();
+    run_process(donor, &scratch, "export");
+    verify_wire(&scratch.0, "first.sulk", FIRST);
+    verify_wire(&scratch.0, "next.sulk", NEXT);
+    run_process(receiver, &scratch, "receive");
+    run_process(recovered, &scratch, "recover");
+}
+
 #[test]
 fn scoped_transfer_survives_process_restart() {
     // Each invocation starts with a fresh address space. A child uses the
@@ -226,11 +237,12 @@ fn scoped_transfer_survives_process_restart() {
         return;
     }
 
-    let scratch = Scratch::new();
     let executable = env::current_exe().unwrap();
-    run_process(&executable, &scratch, "export");
-    verify_wire(&scratch.0, "first.sulk", FIRST);
-    verify_wire(&scratch.0, "next.sulk", NEXT);
-    run_process(&executable, &scratch, "receive");
-    run_process(&executable, &scratch, "recover");
+    exchange(&executable, &executable, &executable);
+    if let Some(historical) = env::var_os(HISTORICAL) {
+        let historical = PathBuf::from(historical);
+        assert!(historical.is_absolute() && historical.is_file());
+        exchange(&historical, &executable, &historical);
+        exchange(&executable, &historical, &executable);
+    }
 }

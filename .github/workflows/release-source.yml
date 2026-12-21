@@ -2,10 +2,10 @@ name: Source distribution receiver
 on:
   pull_request:
     branches: [main]
-    paths: [Cargo.lock, '**/Cargo.toml', '.github/workflows/release-source.yml', 'tools/check-source-release.sh']
+    paths: [Cargo.lock, '**/Cargo.toml', '.github/workflows/release-source.yml', 'tools/check-source-release.sh', 'tools/check_scoped_compatibility.py']
   push:
     branches: [main]
-    paths: [Cargo.lock, '**/Cargo.toml', '.github/workflows/release-source.yml', 'tools/check-source-release.sh']
+    paths: [Cargo.lock, '**/Cargo.toml', '.github/workflows/release-source.yml', 'tools/check-source-release.sh', 'tools/check_scoped_compatibility.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Provision the receiver toolchain and published 0.1.0 baseline
+      - name: Provision the receiver toolchain and published baselines
         run: |
           set -euo pipefail
           rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown --component rust-src
@@ -31,6 +31,8 @@ jobs:
           base=https://github.com/yochaiak/soul-engine/releases/download/v0.1.0
           curl --fail --silent --show-error --location --retry 2 -O "$base/SOURCE.tar.gz"
           curl --fail --silent --show-error --location --retry 2 -O "$base/soul_wasm.wasm"
+          curl --fail --silent --show-error --location --retry 2 -O \
+            'https://github.com/yochaiak/soul-engine/releases/download/v0.2.0/SOUL-Engine-0.2.0-SOURCE.tar.gz'
       - name: Reproduce the clean source archive
         run: |
           set -euo pipefail

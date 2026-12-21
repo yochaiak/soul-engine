@@ -2,11 +2,11 @@
 
 # SOUL Engine
 
-[Public roadmap](https://github.com/yochaiak/soul-research/issues/7) · [Engine 0.2.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.2.0) · [Compatibility](COMPATIBILITY.md)
+[Public roadmap](https://github.com/yochaiak/soul-research/issues/7) · [Engine 0.3.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.0) · [Compatibility](COMPATIBILITY.md)
 
 [Try the experiment](https://yochaiak.github.io/soul-research/#experiment) · [Live lab](https://yochaiak.github.io/soul-research/soul-demo.html) · [Historical Engine 0.1.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) · [SOUL Research](https://github.com/yochaiak/soul-research)
 
-**0.2.0** supports the existing `soul` commands, WebAssembly interface 1 and the four-byte interaction profile. It also includes opt-in exact projective routines and a separate JavaScript and WebAssembly example. [Install and run offline](docs/QUICKSTART.md) · [Projective examples](docs/0.2.0-rc.2.md)
+**0.3.0** supports scoped knowledge transfer and revocation in Rust through the versioned SULK envelope. A host can restore a revocation floor after restart and refuse older generations. The existing `soul` commands and WebAssembly interface 1 retain the four-byte interaction profile. [Install and run offline](docs/QUICKSTART.md) · [Scoped transfer](core/AUTHORIZED-TRANSFER.md)
 
 **Build a program that can say “I don’t know.”** Give one Rust learner four observations and it can return an exact fraction. Give another learner one reading from a switch panel and it withholds the next answer. The source shows precisely what each learner is allowed to infer.
 
@@ -14,7 +14,7 @@
 
 Yochai Akoka created SOUL to investigate whether intelligence can emerge from mathematics alone. This portable library and **SOUL Research** form the first release. The later **SOULDEX** application consumes a pinned copy. Research and Engine welcome independent checks and contributions.
 
-**SOUL Engine · Portable Rust inference by Yochai Akoka.** Use the official source archive and its [artifact verification instructions](RELEASE.md#verify-the-020-source-and-wasm). Similarly named registry packages are unrelated to this release. This Engine runs the four-byte transfer protocol. In the separate Research kit, open `questions.html` to inspect archived Cycle 13 inquiry procedures. Their observation savings and higher total CPU are research results outside the portable API. Exact bilingual Word arithmetic in the later SOULDEX release is conventional application code.
+**SOUL Engine · Portable Rust inference by Yochai Akoka.** Use the official source archive and its [artifact verification instructions](RELEASE.md#verify-the-030-source-and-wasm). Similarly named registry packages are unrelated to this release. This Engine runs the four-byte profile and the scoped Rust exchange. In the separate Research kit, open `questions.html` to inspect archived Cycle 13 inquiry procedures. Their observation savings and higher total CPU are research results outside the portable API. Exact bilingual Word arithmetic in the later SOULDEX release is conventional application code.
 
 ## A first result without a registry
 

@@ -1,20 +1,23 @@
 # Compatibility and integration
 
-SOUL Engine **0.2.0** groups the Rust library, command and WebAssembly adapter in one workspace. The packages have `publish = false` and resolve through local paths. Pin the source archive digest as well as the version. The compatibility reference is the [published 0.1.0 source and WebAssembly release](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0).
+SOUL Engine **0.3.0** groups the Rust library, command and WebAssembly adapter in one workspace. The packages have `publish = false` and resolve through local paths. Pin the source archive digest as well as the version. The compatibility references are the [published 0.1.0 source and WebAssembly](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) for legacy behavior and the [published 0.2.0 source](https://github.com/yochaiak/soul-engine/releases/tag/v0.2.0) for the scoped Rust exchange.
 
-| Stable surface | Compatibility with 0.1.0 |
+| Stable surface | Compatibility and scope |
 | --- | --- |
-| Rust `soul-runtime` | Recompile consumers of the existing numerical and four-byte learner APIs against the delivered source. Update exact Cargo pins to `=0.2.0`. Rust layouts, raw memory and serialized state dumps are outside the supported interchange. |
+| Rust `soul-runtime` | Recompile consumers of the existing numerical and four-byte learner APIs against the delivered source. Update exact Cargo pins to `=0.3.0`. Rust layouts, raw memory and serialized state dumps are outside the supported interchange. |
 | Native `soul` | `affine`, `discover` and `relate` retain their [documented inputs, results and refusal behavior](docs/API.md#three-one-shot-commands). Use `soul` in scripts. For an unrecognized verb the historical usage text still names `soul-core`. |
 | Native learner | The [line protocol](docs/API.md#persistent-command-mode) uses standard streams and one process per learner. A refused command returns `error` and leaves the process available. A successful `size` call reports the local build's size. |
 | Wasm interface 1 | The [contract](contracts/wasm-1.md) fixes import and export behavior, scalar calls and refusal without state change. A learner uses a separate instance. Successful training returns the individual lesson mask in Wasm and the cumulative mask and count on the CLI. The `state_bytes` value describes the local build. |
 | `interaction-profile/1` | The four-byte format is the supported handoff for the original learner. A big-endian scalar carries the packet to Wasm. Hosts validate the [canonical lowercase JSON representation](contracts/interaction-profile-1.schema.json). The CLI also accepts uppercase hexadecimal on input. |
+| SULK version 1 | The [44-byte scoped Rust envelope](core/AUTHORIZED-TRANSFER.md) has the same layout and scope in 0.2.0 and 0.3.0. Recompile clients against 0.3.0. The host supplies a verified permit and retains the recipient generation floor. |
 
 ## Upgrade and rollback
 
-Keep the verified 0.1.0 executable or module, the original profile and the host's immutable observation log. Install 0.2.0 in a separate directory. Start fresh learners for each release, import the same valid profile before supplying target observations and replay the same recorded requests. Compare the results and refusal behavior before moving work to 0.2.0. An unsupported or malformed profile must be refused without changing the previously selected family or its predictions. Use the [offline checks](PORTABILITY.md) and [historical replay procedure](RELEASE.md#repeat-the-010-comparison).
+Keep the verified 0.1.0 executable or module, the original profile and the host's immutable observation log. Install 0.3.0 in a separate directory. Start fresh learners for each release, import the same valid profile before supplying target observations and replay the same recorded requests. Compare the results and refusal behavior before switching to 0.3.0. An unsupported or malformed profile must be refused without changing the previously selected family or its predictions. Use the [offline checks](PORTABILITY.md) and [historical replay procedure](RELEASE.md#repeat-the-010-comparison).
 
 If an installation, replay or refusal check differs, keep the active host records intact and retain both results. Restart the previous verified build in a fresh process or Wasm instance. Import its last verified profile and replay the retained observations. The host owns selection of the active build, storage and backup recovery.
+
+For scoped Rust transfer, run the [two-way 0.2.0 replay](RELEASE.md#repeat-the-scoped-020-comparison). Preserve the verified authorization and latest generation floor when falling back to the previous build. Restore current observations from the retained log after reopening a verified scope.
 
 The [offline native host example](examples/host-migration/README.md) demonstrates an interrupted upgrade, retry and exact rollback in a disposable store. The host changes its own record format while keeping the Engine profile and ordered observations intact.
 
@@ -32,4 +35,4 @@ The separately evaluated SOULDEX 0.73.0 build at `6ce6769641e46647255e6fd6f27316
 
 ## Experimental interfaces
 
-The [projective Rust API and separate WebAssembly examples](docs/0.2.0-rc.2.md), fixed authorized transfers and projective transfer envelopes are opt-in experiments. Their formats, scope and generation requirements differ from the four-byte handoff. Their current observations are supplied separately. The Research [`transfer-receipt/1` format](contracts/transfer-receipt-1.schema.json) belongs to the evaluator, which keeps study receipts, generator seeds and expected outcomes outside the learner.
+The [projective Rust API and separate WebAssembly examples](docs/0.2.0-rc.2.md) and projective transfer envelopes are opt-in experiments. Their formats, scope and generation requirements differ from the four-byte handoff. Their current observations are supplied separately. The Research [`transfer-receipt/1` format](contracts/transfer-receipt-1.schema.json) belongs to the evaluator, which keeps study receipts, generator seeds and expected outcomes outside the learner.

@@ -21,7 +21,7 @@ cmp "$scratch/after.txt" "$scratch/repeated.txt"
 cat "$scratch/after.txt"
 ```
 
-The answer line is `128 fixture predictions 96969696969696969696969696969696`. Each recovery prints `Refused generation 2 at floor 2` to standard error before importing the approved generation 3. The floor and envelope are published in one same-directory replacement.
+The answer line is `128 fixture predictions 96969696969696969696969696969696`. Recovery checks that generation 2 is refused at floor 2 before importing the approved generation 3. When replacing the committed record, the host publishes the floor and envelope in one same-directory replacement. A successful recovery then prints `Refused generation 2 at floor 2` to standard error.
 
 `start` creates a new store and publishes fixture generation 2. `stage` prepares a replacement and exits after writing it. The previous record stays authoritative until `recover` validates the staged generation, restores its observations and replaces the committed record. Another fresh process replays the same committed generation. A malformed staged record stops recovery with a diagnostic and preserves both records for examination.
 

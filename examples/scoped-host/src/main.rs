@@ -83,12 +83,7 @@ impl Record {
         )?;
         if self.revoked_through == FIRST {
             match receiver.import(permit(FIRST)?, &fixture_envelope(FIRST)?) {
-                Err(Error::StaleGeneration) => {
-                    eprintln!(
-                        "Refused generation {FIRST} at floor {}",
-                        self.revoked_through
-                    );
-                }
+                Err(Error::StaleGeneration) => {}
                 outcome => {
                     return Err(format!("expected stale grant refusal, got {outcome:?}").into())
                 }
@@ -139,7 +134,13 @@ fn fixture_envelope(generation: u8) -> HostResult<[u8; ENVELOPE_BYTES]> {
     checked("export fixture envelope", donor.export(permit(generation)?))
 }
 
-fn show(answers: u128) {
+fn show(record: &Record, answers: u128) {
+    if record.revoked_through == FIRST {
+        eprintln!(
+            "Refused generation {FIRST} at floor {}",
+            record.revoked_through
+        );
+    }
     println!("128 fixture predictions {answers:032x}");
 }
 
@@ -152,7 +153,7 @@ fn run(command: &str, store: &Path) -> HostResult<()> {
             let record = Record::fixture(FIRST, 0)?;
             let (_, answers) = record.replay()?;
             record.write_new(&committed)?;
-            show(answers);
+            show(&record, answers);
         }
         "stage" => {
             let record = Record::read(&committed)?;
@@ -166,6 +167,7 @@ fn run(command: &str, store: &Path) -> HostResult<()> {
         }
         "recover" => {
             let current = Record::read(&committed)?;
+            let (_, current_answers) = current.replay()?;
             if staged.try_exists()? {
                 let pending = Record::read(&staged)?;
                 if current.active != FIRST || pending.revoked_through != current.active {
@@ -175,10 +177,9 @@ fn run(command: &str, store: &Path) -> HostResult<()> {
                 // Publish authority, observations, and floor together using
                 // same-directory replacement on a trusted local filesystem.
                 fs::rename(&staged, &committed)?;
-                show(answers);
+                show(&pending, answers);
             } else {
-                let (_, answers) = current.replay()?;
-                show(answers);
+                show(&current, current_answers);
             }
         }
         _ => return Err("usage: soul-scoped-host {start|stage|recover} STORE".into()),

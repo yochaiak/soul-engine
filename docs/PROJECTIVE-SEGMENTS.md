@@ -18,3 +18,5 @@ A request that supplies both endpoints and a count is supplying the entire affin
 `ProjectiveSegmentPlan::compile` checks bounded signed arithmetic for all prefix products and sums. It records earlier poles, including poles that disappear from the final composed ratio. If the plan declines, preserve each result by calling `ProjectiveProgram::evaluate_rational` on the corresponding current point. Declining a plan establishes no domain error for a specific input.
 
 The proof applies only to the ordered program and current affine request supplied to the compiler. Rebuild the plan when either changes. Benchmark plan creation, execution and verification on the actual sequence of requests. A streaming consumer still has to check every separately delivered result.
+
+The [optional WebAssembly example](../examples/projective-segment/README.md) exposes a separately instantiated program to browser or Node JavaScript. It learns each stage from current observations and preserves full-width rational outputs.

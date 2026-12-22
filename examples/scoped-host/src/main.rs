@@ -18,6 +18,8 @@ const PROFILE: [u8; 4] = [1, 7, 9, 2];
 const OBSERVATIONS: [u8; 16] = [0, 0, 1, 1, 2, 1, 4, 1, 8, 0, 16, 0, 32, 0, 64, 0];
 const HEADER: &[u8] = b"SOUL-HOST/1";
 const PAYLOAD_BYTES: usize = 2 + OBSERVATIONS.len() + ENVELOPE_BYTES;
+const USAGE: &str =
+    "usage: soul-scoped-host {start|stage|read|recover} STORE [MIN_REVOKED_THROUGH]";
 
 struct Record {
     revoked_through: u8,
@@ -144,7 +146,17 @@ fn show(record: &Record, answers: u128) {
     println!("128 fixture predictions {answers:032x}");
 }
 
-fn run(command: &str, store: &Path) -> HostResult<()> {
+fn trusted_floor(raw: &str) -> HostResult<u8> {
+    let floor: u8 = raw
+        .parse()
+        .map_err(|_| "invalid trusted revocation floor")?;
+    if floor.to_string() != raw {
+        return Err("invalid trusted revocation floor".into());
+    }
+    Ok(floor)
+}
+
+fn run(command: &str, store: &Path, minimum_floor: Option<u8>) -> HostResult<()> {
     let committed = store.join("committed");
     let staged = store.join("staged");
     match command {
@@ -165,10 +177,13 @@ fn run(command: &str, store: &Path) -> HostResult<()> {
             Record::fixture(NEXT, u8::try_from(floor)?)?.write_new(&staged)?;
             println!("Staged replacement. The committed record is still authoritative.");
         }
-        "recover" => {
+        "read" | "recover" => {
             let current = Record::read(&committed)?;
+            if current.revoked_through < minimum_floor.unwrap_or(0) {
+                return Err("committed record predates the trusted revocation floor".into());
+            }
             let (_, current_answers) = current.replay()?;
-            if staged.try_exists()? {
+            if command == "recover" && staged.try_exists()? {
                 let pending = Record::read(&staged)?;
                 if current.active != FIRST || pending.revoked_through != current.active {
                     return Err("staged record does not replace the committed generation".into());
@@ -182,21 +197,29 @@ fn run(command: &str, store: &Path) -> HostResult<()> {
                 show(&current, current_answers);
             }
         }
-        _ => return Err("usage: soul-scoped-host {start|stage|recover} STORE".into()),
+        _ => return Err(USAGE.into()),
     }
     Ok(())
 }
 
-fn main() {
-    let args = env::args_os().collect::<Vec<_>>();
-    let result = match args.as_slice() {
-        [_, command, store] => command
-            .to_str()
-            .ok_or_else(|| "command must be UTF-8".into())
-            .and_then(|command| run(command, Path::new(store))),
-        _ => Err("usage: soul-scoped-host {start|stage|recover} STORE".into()),
+fn run_args() -> HostResult<()> {
+    let args = env::args_os().skip(1).collect::<Vec<_>>();
+    let [command, store, rest @ ..] = args.as_slice() else {
+        return Err(USAGE.into());
     };
-    if let Err(error) = result {
+    let command = command.to_str().ok_or("command must be UTF-8")?;
+    let minimum_floor = match rest {
+        [] => None,
+        [floor] if matches!(command, "read" | "recover") => Some(trusted_floor(
+            floor.to_str().ok_or("invalid trusted revocation floor")?,
+        )?),
+        _ => return Err(USAGE.into()),
+    };
+    run(command, Path::new(store), minimum_floor)
+}
+
+fn main() {
+    if let Err(error) = run_args() {
         eprintln!("{error}");
         process::exit(1);
     }

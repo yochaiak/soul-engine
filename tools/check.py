@@ -68,8 +68,12 @@ def check(path, wasm):
             path / 'target/wasm32-unknown-unknown/release/soul_wasm.wasm')
         run('cargo', 'build', *FLAGS, '--release', '--manifest-path',
             EXAMPLES / 'scoped-wasm' / 'Cargo.toml', '--target', 'wasm32-unknown-unknown')
-        run('node', EXAMPLES / 'scoped-wasm' / 'verify.mjs',
-            path / 'target/wasm32-unknown-unknown/release/soul_portable_scoped_transfer.wasm')
+        scoped_wasm = path / 'target/wasm32-unknown-unknown/release/soul_portable_scoped_transfer.wasm'
+        run('node', EXAMPLES / 'scoped-wasm' / 'verify.mjs', scoped_wasm)
+        run('cargo', 'build', *FLAGS, '--manifest-path', EXAMPLES / 'scoped-host' / 'Cargo.toml')
+        scoped_host = path / 'target' / 'debug' / (
+            'soul-scoped-host.exe' if os.name == 'nt' else 'soul-scoped-host')
+        run('node', EXAMPLES / 'scoped-host' / 'verify.mjs', scoped_host, scoped_wasm)
     else:
         print('Wasm parity was not requested. Use --wasm to check it.')
 

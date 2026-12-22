@@ -1,6 +1,11 @@
 # Build a first client
 
-Get the 0.3.1 source archive from the [official release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.1) and [verify it](../RELEASE.md#verify-the-031-source-and-wasm). Extract it into an empty directory and start at the extracted `soul-engine` root.
+Download and [verify the 0.3.2 release assets](../RELEASE.md#verify-the-032-source-and-wasm) in an empty directory. Start in that directory and extract the published source archive.
+
+```sh
+tar -xzf SOUL-Engine-0.3.2-SOURCE.tar.gz
+cd soul-engine
+```
 
 You need Rust, Cargo and a host linker already installed. The following commands work with the network disconnected and use directories inside the extracted source tree.
 
@@ -28,9 +33,21 @@ printf 'size\nobserve 0 1\npredict\n' | ./target/local/bin/soul
 
 Read the first number as the byte size of this Engine instance. Read the next line as acceptance. The final line gives rank and the 128 labels in setting order. A question mark means the evidence does not fix that light.
 
+## Verify scoped host recovery
+
+On a local POSIX filesystem with Node.js installed, run this from the extracted `soul-engine` directory. The verifier uses the checked `soul_scoped_wasm.wasm` in the download directory and disposable stores.
+
+```sh
+scratch="$(mktemp -d)"
+CARGO_TARGET_DIR="$scratch/target" cargo build --locked --offline --manifest-path examples/scoped-host/Cargo.toml
+node examples/scoped-host/verify.mjs "$scratch/target/debug/soul-scoped-host" ../soul_scoped_wasm.wasm
+```
+
+The success line reports recovery and preview in both Rust and JavaScript directions with 128 exact predictions. The fixture also exercises stale-generation refusal and checks that rejected records preserve the store. See the [scoped host example](https://github.com/yochaiak/soul-engine/tree/v0.3.2/examples/scoped-host).
+
 ## Embed or extend
 
-Copy the release source into your project and adjust the [path dependency](../examples/embed/Cargo.toml). Generate local API pages with `cargo doc --workspace --no-deps --locked --offline` and open `target/doc/soul_runtime/index.html`. Connect each observation stream to its own Engine. Keep authorization, input parsing, timeouts and receipt storage in the host. Follow the [bounds and failure table](API.md), [Wasm contract](../contracts/wasm-1.md) and [compatibility rules](../COMPATIBILITY.md) when changing adapters.
+Copy the release source into your project and adjust the [path dependency](../examples/embed/Cargo.toml). Generate local API pages with `cargo doc --workspace --no-deps --locked --offline` and open `target/doc/soul_runtime/index.html`. Connect each observation stream to its own Engine. Keep authorization, input parsing, timeouts and receipt storage in the host. Follow the [bounds and failure table](API.md), [Wasm contract](../contracts/wasm-1.md) and [0.3.2 compatibility rules](https://github.com/yochaiak/soul-engine/blob/v0.3.2/COMPATIBILITY.md) when changing adapters.
 
 ## After your first run
 

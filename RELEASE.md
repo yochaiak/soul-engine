@@ -1,5 +1,11 @@
 # Releasing SOUL Engine
 
+## Qualify the 0.3.2 candidate
+
+Use the exact versioned candidate commit and the [source receiver workflow](.github/workflows/release-source.yml). Keep the checked source archive, both WebAssembly modules, the file inventory, the checksum list and the receiver record together. The [candidate notes](docs/0.3.2-candidate.md) describe changes and the platform boundaries.
+
+Verify the checksum list against an independently authenticated digest when publisher identity is required. Extract the source archive in an empty directory and repeat the documented checks before promoting the candidate.
+
 ## Verify the 0.3.1 source and Wasm
 
 Retrieve `SOUL-Engine-0.3.1-SOURCE.tar.gz`, `soul_wasm.wasm`, `soul_scoped_wasm.wasm`, `SHA256SUMS`, `SOURCE-FILES.json` and `CHECKS.json` from the [official 0.3.1 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.1). Check them with `shasum -a 256 -c SHA256SUMS` or `sha256sum -c SHA256SUMS`. The unsigned digest list is a checksum record. Use a separately authenticated digest if your workflow requires independent publisher authentication.

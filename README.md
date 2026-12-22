@@ -2,9 +2,11 @@
 
 # SOUL Engine
 
-[Public roadmap](https://github.com/yochaiak/soul-research/issues/7) · [Engine 0.3.1](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.1) · [Compatibility](COMPATIBILITY.md)
+[Public roadmap](https://github.com/yochaiak/soul-research/issues/7) · [Stable Engine 0.3.1](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.1) · [Compatibility](COMPATIBILITY.md)
 
 [Try the experiment](https://yochaiak.github.io/soul-research/#experiment) · [Live lab](https://yochaiak.github.io/soul-research/soul-demo.html) · [Historical Engine 0.1.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) · [SOUL Research](https://github.com/yochaiak/soul-research)
+
+**0.3.2 candidate** improves the Rust and JavaScript scoped host recovery and batch preview examples. The existing runtime interfaces and wire formats carry forward. [Candidate notes](docs/0.3.2-candidate.md)
 
 **0.3.1** adds a separate scoped WebAssembly module for JavaScript hosts and speeds up exact normalization in eligible compiled projective plans. The SULK wire and the legacy four-byte interaction profile remain compatible. A host can restore a revocation floor after restart and refuse older generations. [Install and run offline](docs/QUICKSTART.md) · [Scoped transfer](core/AUTHORIZED-TRANSFER.md)
 

@@ -11,7 +11,9 @@ const next = 3;
 const scope = 30n;
 const source = 10n;
 const recipient = 11n;
-const usage = 'usage: node host.mjs MODULE {start|stage|read|recover} STORE [MIN_REVOKED_THROUGH]';
+const verifiedRows = 128;
+const usage = 'usage: node host.mjs MODULE {start|stage|read|recover} STORE [MIN_REVOKED_THROUGH]\n'
+  + '       node host.mjs MODULE preview STORE MIN_REVOKED_THROUGH ROW [ROW ...]';
 
 function permit(generation) {
   return {scope, source, recipient, generation: BigInt(generation), profile: Uint8Array.of(1, 7, 9, 2)};
@@ -92,7 +94,7 @@ function replay(createLearner, record) {
     checked('replay authorized observation', receiver.observe(saved[index], saved[index + 1]));
   }
   let answers = 0n;
-  for (let row = 0; row < 128; row++) {
+  for (let row = 0; row < verifiedRows; row++) {
     const result = receiver.inspect(row);
     if (result.status !== 'conditional' || result.value !== parity(row & 7)) {
       throw new Error('prediction disagrees with fixture at row ' + row);
@@ -107,15 +109,43 @@ function show(record, answers) {
   console.log('128 fixture predictions ' + answers.toString(16).padStart(32, '0'));
 }
 
+function showPreview(record, answers, rows) {
+  console.log(JSON.stringify({
+    format: 'soul-host-preview/1',
+    scope: Number(scope),
+    activeGeneration: record.active,
+    revokedThrough: record.revokedThrough,
+    verifiedRows,
+    observationsReplayed: record.observations.length / 2,
+    retainedBytes: recordBytes,
+    items: rows.map(row => ({
+      row,
+      style: ((answers >> BigInt(row)) & 1n) === 0n ? 'plain' : 'contrast',
+    })),
+  }));
+}
+
+function decimalByte(raw, limit, error) {
+  if (!/^(0|[1-9][0-9]{0,2})$/.test(raw) || Number(raw) > limit) throw new Error(error);
+  return Number(raw);
+}
+
 async function run([modulePath, command, store, ...extra]) {
-  if (!modulePath || !store || !['start', 'stage', 'read', 'recover'].includes(command)
-      || (extra.length && (extra.length !== 1 || !['read', 'recover'].includes(command)))) {
+  if (!modulePath || !store || !['start', 'stage', 'read', 'recover', 'preview'].includes(command)) {
     throw new Error(usage);
   }
-  const floor = extra[0] ?? '0';
-  if (!/^(0|[1-9][0-9]{0,2})$/.test(floor) || Number(floor) > 255) {
-    throw new Error('invalid trusted revocation floor');
+  let rows;
+  if (command === 'preview') {
+    if (extra.length === 0) throw new Error(usage);
+    const requested = extra.slice(1);
+    if (requested.length === 0 || requested.length > verifiedRows) {
+      throw new Error('preview needs between 1 and 128 rows');
+    }
+    rows = requested.map(row => decimalByte(row, verifiedRows - 1, 'expected a canonical preview row from 0 to 127'));
+  } else if (extra.length && (extra.length !== 1 || !['read', 'recover'].includes(command))) {
+    throw new Error(usage);
   }
+  const floor = decimalByte(extra[0] ?? '0', 255, 'invalid trusted revocation floor');
   const createLearner = await openScopedWasm(await WebAssembly.compile(await readFile(modulePath)));
   const committed = join(store, 'committed');
   const staged = join(store, 'staged');
@@ -129,11 +159,15 @@ async function run([modulePath, command, store, ...extra]) {
   }
 
   const current = await readRecord(committed);
-  if (current.revokedThrough < Number(floor)) {
+  if (current.revokedThrough < floor) {
     throw new Error('committed record predates the trusted revocation floor');
   }
   if (command === 'stage' && current.active !== first) throw new Error('generation was already replaced');
   const {receiver, answers} = replay(createLearner, current);
+  if (rows) {
+    showPreview(current, answers, rows);
+    return;
+  }
   if (command === 'stage') {
     const revoked = checked('revoke active generation', receiver.revoke(permit(first)));
     await writeNew(staged, fixture(createLearner, next, Number(revoked.generationFloor)));

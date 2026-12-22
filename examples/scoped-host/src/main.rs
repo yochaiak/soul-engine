@@ -18,8 +18,8 @@ const PROFILE: [u8; 4] = [1, 7, 9, 2];
 const OBSERVATIONS: [u8; 16] = [0, 0, 1, 1, 2, 1, 4, 1, 8, 0, 16, 0, 32, 0, 64, 0];
 const HEADER: &[u8] = b"SOUL-HOST/1";
 const PAYLOAD_BYTES: usize = 2 + OBSERVATIONS.len() + ENVELOPE_BYTES;
-const USAGE: &str =
-    "usage: soul-scoped-host {start|stage|read|recover} STORE [MIN_REVOKED_THROUGH]";
+const VERIFIED_ROWS: usize = 128;
+const USAGE: &str = "usage: soul-scoped-host {start|stage|read|recover} STORE [MIN_REVOKED_THROUGH]\n       soul-scoped-host preview STORE MIN_REVOKED_THROUGH ROW [ROW ...]";
 
 struct Record {
     revoked_through: u8,
@@ -103,7 +103,7 @@ impl Record {
         }
 
         let mut answers = 0u128;
-        for row in 0..128u8 {
+        for row in 0..VERIFIED_ROWS as u8 {
             let expected = ((row & 7).count_ones() % 2) as u8;
             match receiver.conditional_prediction(row) {
                 Some(bit) if bit == expected => answers |= u128::from(bit) << row,
@@ -146,14 +146,46 @@ fn show(record: &Record, answers: u128) {
     println!("128 fixture predictions {answers:032x}");
 }
 
-fn trusted_floor(raw: &str) -> HostResult<u8> {
-    let floor: u8 = raw
-        .parse()
-        .map_err(|_| "invalid trusted revocation floor")?;
-    if floor.to_string() != raw {
-        return Err("invalid trusted revocation floor".into());
+fn decimal_byte(raw: &std::ffi::OsStr, error: &'static str) -> HostResult<u8> {
+    let text = raw.to_str().ok_or(error)?;
+    let value: u8 = text.parse().map_err(|_| error)?;
+    if value.to_string() != text {
+        return Err(error.into());
     }
-    Ok(floor)
+    Ok(value)
+}
+
+fn approved_record(store: &Path, minimum_floor: u8) -> HostResult<Record> {
+    let record = Record::read(&store.join("committed"))?;
+    if record.revoked_through < minimum_floor {
+        return Err("committed record predates the trusted revocation floor".into());
+    }
+    Ok(record)
+}
+
+fn preview(store: &Path, floor: u8, rows: &[u8]) -> HostResult<()> {
+    let record = approved_record(store, floor)?;
+    let (_, answers) = record.replay()?;
+    let items: Vec<_> = rows
+        .iter()
+        .map(|&row| {
+            let style = if (answers >> row) & 1 == 0 {
+                "plain"
+            } else {
+                "contrast"
+            };
+            format!(r#"{{"row":{row},"style":"{style}"}}"#)
+        })
+        .collect();
+    println!(
+        r#"{{"format":"soul-host-preview/1","scope":{SCOPE},"activeGeneration":{},"revokedThrough":{},"verifiedRows":{VERIFIED_ROWS},"observationsReplayed":{},"retainedBytes":{},"items":[{}]}}"#,
+        record.active,
+        record.revoked_through,
+        OBSERVATIONS.len() / 2,
+        HEADER.len() + PAYLOAD_BYTES,
+        items.join(",")
+    );
+    Ok(())
 }
 
 fn run(command: &str, store: &Path, minimum_floor: Option<u8>) -> HostResult<()> {
@@ -178,10 +210,7 @@ fn run(command: &str, store: &Path, minimum_floor: Option<u8>) -> HostResult<()>
             println!("Staged replacement. The committed record is still authoritative.");
         }
         "read" | "recover" => {
-            let current = Record::read(&committed)?;
-            if current.revoked_through < minimum_floor.unwrap_or(0) {
-                return Err("committed record predates the trusted revocation floor".into());
-            }
+            let current = approved_record(store, minimum_floor.unwrap_or(0))?;
             let (_, current_answers) = current.replay()?;
             if command == "recover" && staged.try_exists()? {
                 let pending = Record::read(&staged)?;
@@ -208,11 +237,35 @@ fn run_args() -> HostResult<()> {
         return Err(USAGE.into());
     };
     let command = command.to_str().ok_or("command must be UTF-8")?;
+    if command == "preview" {
+        let [floor, rows @ ..] = rest else {
+            return Err(USAGE.into());
+        };
+        if rows.is_empty() || rows.len() > VERIFIED_ROWS {
+            return Err("preview needs between 1 and 128 rows".into());
+        }
+        let rows = rows
+            .iter()
+            .map(|row| {
+                let invalid = "expected a canonical preview row from 0 to 127";
+                let value = decimal_byte(row, invalid)?;
+                if usize::from(value) >= VERIFIED_ROWS {
+                    return Err(invalid.into());
+                }
+                Ok(value)
+            })
+            .collect::<HostResult<Vec<_>>>()?;
+        return preview(
+            Path::new(store),
+            decimal_byte(floor, "invalid trusted revocation floor")?,
+            &rows,
+        );
+    }
     let minimum_floor = match rest {
         [] => None,
-        [floor] if matches!(command, "read" | "recover") => Some(trusted_floor(
-            floor.to_str().ok_or("invalid trusted revocation floor")?,
-        )?),
+        [floor] if matches!(command, "read" | "recover") => {
+            Some(decimal_byte(floor, "invalid trusted revocation floor")?)
+        }
         _ => return Err(USAGE.into()),
     };
     run(command, Path::new(store), minimum_floor)

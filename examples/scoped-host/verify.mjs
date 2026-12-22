@@ -31,6 +31,30 @@ function fails(host, command, store, expectedError, ...floor) {
     {code: 1, out: '', err: expectedError});
 }
 
+function preview(host, store, activeGeneration, revokedThrough) {
+  const receipt = {
+    format: 'soul-host-preview/1',
+    scope: 30,
+    activeGeneration,
+    revokedThrough,
+    verifiedRows: 128,
+    observationsReplayed: 8,
+    retainedBytes: 73,
+    items: [
+      {row: 0, style: 'plain'},
+      {row: 5, style: 'plain'},
+      {row: 7, style: 'contrast'},
+      {row: 57, style: 'contrast'},
+      {row: 127, style: 'contrast'},
+      {row: 5, style: 'plain'},
+    ],
+  };
+  assert.deepEqual(
+    invoke(host, 'preview', store, String(revokedThrough), '0', '5', '7', '57', '127', '5'),
+    {code: 0, out: JSON.stringify(receipt), err: ''},
+  );
+}
+
 async function contents(store) {
   const files = (await readdir(store)).sort();
   return Promise.all(files.map(async name => [name, await readFile(join(store, name))]));
@@ -61,7 +85,10 @@ async function replayPair(root, [writer, replacement], label) {
   const pending = await readFile(stagedPath);
   assert.equal(pending.subarray(-44).toString('hex'), wireV1 + '030000000000000001070902');
   const valid = await contents(store);
-  for (const host of hosts) success(host, 'read', store);
+  for (const host of hosts) {
+    success(host, 'read', store);
+    preview(host, store, 2, 0);
+  }
   assert.deepEqual(await contents(store), valid);
 
   await rm(stagedPath);
@@ -89,6 +116,12 @@ async function replayPair(root, [writer, replacement], label) {
   for (const host of hosts) {
     success(host, 'read', store, refusal, '2');
     success(host, 'recover', store, refusal, '2');
+    preview(host, store, 3, 2);
+    fails(host, 'preview', store, 'expected a canonical preview row from 0 to 127', '2', '01');
+    fails(host, 'preview', store, 'expected a canonical preview row from 0 to 127', '2', '128');
+    fails(host, 'preview', store, 'preview needs between 1 and 128 rows', '2');
+    fails(host, 'preview', store, 'preview needs between 1 and 128 rows', '2',
+      ...Array(129).fill('0'));
     fails(host, 'stage', store, 'generation was already replaced');
     assert.deepEqual(await contents(store), [['committed', pending]]);
   }
@@ -103,6 +136,8 @@ async function replayPair(root, [writer, replacement], label) {
       fails(host, command, olderStore, 'committed record predates the trusted revocation floor', '2');
       assert.deepEqual(await contents(olderStore), older);
     }
+    fails(host, 'preview', olderStore, 'committed record predates the trusted revocation floor', '2', '0');
+    assert.deepEqual(await contents(olderStore), older);
   }
   return [legacy, pending];
 }
@@ -112,7 +147,7 @@ try {
   const rustFirst = await replayPair(temporary, hosts, 'rust-start');
   const jsFirst = await replayPair(temporary, [...hosts].reverse(), 'js-start');
   assert.deepEqual(rustFirst, jsFirst);
-  console.log('Scoped host recovery: two Rust/JS directions, four partial writes and 128 exact predictions.');
+  console.log('Scoped host recovery and preview passed in both Rust/JS directions, with 128 exact predictions.');
 } finally {
   await rm(temporary, {recursive: true, force: true});
 }

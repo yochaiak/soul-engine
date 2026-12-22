@@ -1,6 +1,6 @@
 # Use scoped transfer from WebAssembly
 
-This optional example exposes the existing Rust `authorized_transfer::Instance` to a browser or Node.js. Use `soul_scoped_wasm.wasm` from the [0.3.1 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.1) or build the module from source. For the legacy `soul_wasm.wasm` release asset, use the [legacy JavaScript host](../legacy-wasm/README.md).
+This optional example exposes the existing Rust `authorized_transfer::Instance` to a browser or Node.js. Use `soul_scoped_wasm.wasm` from the [verified 0.3.2 release](../../RELEASE.md#verify-the-032-source-and-wasm) or build the module from source. For the legacy `soul_wasm.wasm` release asset, use the [legacy JavaScript host](../legacy-wasm/README.md).
 
 From the repository root with Rust, Node and the `wasm32-unknown-unknown` target installed, build and exercise it offline.
 

@@ -12,7 +12,7 @@ Download all six assets from the [official 0.3.2 release](https://github.com/yoc
   do
     curl -q --no-netrc -fsSL "$base/$asset" -o "$asset"
   done
-  printf '%s  SHA256SUMS\n' 'dd2ad656a587be6a2f04a1827f8b2dedc0fc1ef49cfc205a3ac50d02df50e4f0' | shasum -a 256 -c
+  printf '%s  SHA256SUMS\n' 'dd2ad656a587be6a2f04a1827f8b2dedc0fc1ef49cfc205a3ac50d02df50e4f0' | shasum -a 256 -c -
   shasum -a 256 -c SHA256SUMS
 )
 ```

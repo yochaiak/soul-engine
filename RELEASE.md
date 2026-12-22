@@ -5,13 +5,16 @@
 Download all six assets from the [official 0.3.2 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.2) into an empty directory. The same public downloads are available without signing in.
 
 ```sh
-base=https://github.com/yochaiak/soul-engine/releases/download/v0.3.2
-for asset in SOUL-Engine-0.3.2-SOURCE.tar.gz soul_wasm.wasm soul_scoped_wasm.wasm SHA256SUMS SOURCE-FILES.json CHECKS.json
-do
-  curl -q -fsSL "$base/$asset" -o "$asset" || break
-done
-printf '%s  SHA256SUMS\n' 'dd2ad656a587be6a2f04a1827f8b2dedc0fc1ef49cfc205a3ac50d02df50e4f0' | shasum -a 256 -c
-shasum -a 256 -c SHA256SUMS
+(
+  set -e
+  base=https://github.com/yochaiak/soul-engine/releases/download/v0.3.2
+  for asset in SOUL-Engine-0.3.2-SOURCE.tar.gz soul_wasm.wasm soul_scoped_wasm.wasm SHA256SUMS SOURCE-FILES.json CHECKS.json
+  do
+    curl -q --no-netrc -fsSL "$base/$asset" -o "$asset"
+  done
+  printf '%s  SHA256SUMS\n' 'dd2ad656a587be6a2f04a1827f8b2dedc0fc1ef49cfc205a3ac50d02df50e4f0' | shasum -a 256 -c
+  shasum -a 256 -c SHA256SUMS
+)
 ```
 
 With GNU coreutils, use `sha256sum -c` in place of `shasum -a 256 -c`. The checksum list is unsigned. Confirm its digest through a separately authenticated channel when publisher identity is required. After the checks pass, follow the [offline installation and scoped-host steps](docs/QUICKSTART.md).

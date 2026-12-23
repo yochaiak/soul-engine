@@ -33,6 +33,7 @@ def check(path, wasm):
     run('cargo', 'test', *FLAGS, '--manifest-path', EXAMPLES / 'scoped-host' / 'Cargo.toml')
     run('cargo', 'run', *FLAGS, '-p', 'soul-runtime', '--example',
         'projective_calibration_workload', '--', '32', 'revised', '1')
+    run('cargo', 'run', *FLAGS, '-p', 'soul-runtime', '--example', 'debt_to_the_penny')
     run('cargo', 'install', *FLAGS, '--path', 'cli', '--root', path / 'install')
     binary = path / 'install' / 'bin' / ('soul.exe' if os.name == 'nt' else 'soul')
 

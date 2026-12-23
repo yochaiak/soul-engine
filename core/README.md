@@ -26,6 +26,8 @@ For an exact paired population with `n ≥ 3`, write `D = n·Σx² − (Σx)²`,
 
 `Law::coefficients` returns `[a,b,c,d]` for `(a*x²+b*x+c)/d` with positive denominator. The example finds `[1,0,9,9]` and gives `10/9` and `13/9`. Predictions beyond the observations are conditional. The finite-grid test checks all 14,641 output quadruples at four fixed inputs against third differences. Further checks cover negative curvature, exact fractions, values above 2⁵³, contradictions and overflow. See the [degree discovery protocol](../docs/DISCOVERY.md).
 
+**Laws with exceptions.** `robust::infer` acquires an exact law although a limited number of rows disagree with it. It names those rows and proves that no other law fits as many, or reports a tie, a proven absence or that it could not decide. A row that disagrees is not necessarily an error. See the [guide, proofs, measurements and limits](../docs/EXCEPTIONS.md). `cargo run --locked --offline -p soul-runtime --example debt_to_the_penny` applies it to twelve days of U.S. Treasury figures.
+
 ## Exact relations
 
 `relations::Discovery` receives complete column profiles for up to eight columns on each side. Equal row counts, complete unique keys and matching domain signatures identify candidates. The caller must measure the entire domain overlap for every candidate. Only one surviving correspondence can be reported. The 32-byte numerical state holds counts and masks. The CLI retains full string sets to supply evidence. Tests compare all 225 pairs of four-element subsets of a six-value domain with set equality.

@@ -1,5 +1,9 @@
 # Releasing SOUL Engine
 
+## Qualify the 0.4.0 candidate
+
+Use the exact candidate commit and the [source receiver workflow](.github/workflows/release-source.yml). Keep the checked source archive, both WebAssembly modules, the file inventory, the checksum list and the receiver record together. The [candidate notes](docs/0.4.0-candidate.md) describe the change and the remaining release gate. Stable installs stay on 0.3.2 until 0.4.0 is published.
+
 ## Verify the 0.3.2 source and Wasm
 
 Download all six assets from the [official 0.3.2 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.2) into an empty directory. The same public downloads are available without signing in.

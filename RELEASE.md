@@ -1,10 +1,25 @@
 # Releasing SOUL Engine
 
-## Qualify the 0.3.2 candidate
+## Verify the 0.3.2 source and Wasm
 
-Use the exact versioned candidate commit and the [source receiver workflow](.github/workflows/release-source.yml). Keep the checked source archive, both WebAssembly modules, the file inventory, the checksum list and the receiver record together. The [candidate notes](docs/0.3.2-candidate.md) describe changes and the platform boundaries.
+Download all six assets from the [official 0.3.2 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.2) into an empty directory. The same public downloads are available without signing in.
 
-Verify the checksum list against an independently authenticated digest when publisher identity is required. Extract the source archive in an empty directory and repeat the documented checks before promoting the candidate.
+```sh
+(
+  set -e
+  base=https://github.com/yochaiak/soul-engine/releases/download/v0.3.2
+  for asset in SOUL-Engine-0.3.2-SOURCE.tar.gz soul_wasm.wasm soul_scoped_wasm.wasm SHA256SUMS SOURCE-FILES.json CHECKS.json
+  do
+    curl -q --no-netrc -fsSL "$base/$asset" -o "$asset"
+  done
+  printf '%s  SHA256SUMS\n' 'dd2ad656a587be6a2f04a1827f8b2dedc0fc1ef49cfc205a3ac50d02df50e4f0' | shasum -a 256 -c -
+  shasum -a 256 -c SHA256SUMS
+)
+```
+
+With GNU coreutils, use `sha256sum -c` in place of `shasum -a 256 -c`. The checksum list is unsigned. Confirm its digest through a separately authenticated channel when publisher identity is required. After the checks pass, follow the [offline installation and scoped-host steps](docs/QUICKSTART.md).
+
+The published archive comes from [tag `v0.3.2`](https://github.com/yochaiak/soul-engine/tree/v0.3.2) at commit `4b03e305c715a6d1e8106bb59d23efa9e73280ec`. The tagged source recorded in [PR #37](https://github.com/yochaiak/soul-engine/pull/37) branches from default-branch commit `e819de10`. Use the pinned archive or tag to build the released version. `CHECKS.json` identifies the exact source commit and verified receiver runs. [Signed-out verification](https://github.com/yochaiak/soul-engine/issues/38)
 
 ## Verify the 0.3.1 source and Wasm
 
@@ -27,7 +42,7 @@ The workflow runs the local workspace check and reports the legacy and projectiv
 ```sh
 python3.11 -B tools/check.py --wasm
 git diff --exit-code HEAD
-python3.11 -B tools/source_kit.py ../SOUL-Engine-0.3.1-SOURCE.tar.gz
+python3.11 -B tools/source_kit.py ../SOUL-Engine-0.3.2-SOURCE.tar.gz
 ```
 
 Use a clean checkout of the release tag. The output path must be absent. Compare the resulting source archive digest with the release digest and run the offline installation and examples from a separate extraction of the delivered archive. Production signing belongs to the maintainer. Preserve the exact source archive, lockfiles, notices, receipts and checks together. Never overwrite published versions. Withdraw an affected version, identify the bad digest, describe the safe action and publish a distinct corrected version.

@@ -2,21 +2,19 @@
 
 # SOUL Engine
 
-[Public roadmap](https://github.com/yochaiak/soul-research/issues/7) · [Stable Engine 0.3.1](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.1) · [Compatibility](COMPATIBILITY.md)
+[Public roadmap](https://github.com/yochaiak/soul-research/issues/7) · [Stable Engine 0.3.2](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.2) · [Compatibility](https://github.com/yochaiak/soul-engine/blob/v0.3.2/COMPATIBILITY.md)
 
 [Try the experiment](https://yochaiak.github.io/soul-research/#experiment) · [Live lab](https://yochaiak.github.io/soul-research/soul-demo.html) · [Historical Engine 0.1.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) · [SOUL Research](https://github.com/yochaiak/soul-research)
 
-**0.3.2 candidate** improves the Rust and JavaScript scoped host recovery and batch preview examples. The existing runtime interfaces and wire formats carry forward. [Candidate notes](docs/0.3.2-candidate.md)
-
-**0.3.1** adds a separate scoped WebAssembly module for JavaScript hosts and speeds up exact normalization in eligible compiled projective plans. The SULK wire and the legacy four-byte interaction profile remain compatible. A host can restore a revocation floor after restart and refuse older generations. [Install and run offline](docs/QUICKSTART.md) · [Scoped transfer](core/AUTHORIZED-TRANSFER.md)
+**0.3.2** improves the scoped Rust and JavaScript/WebAssembly host examples. The hosts can recover an approved staged generation and reproduce the same verified batch preview. The release retains the SULK v1 envelope and the legacy four-byte interaction profile. [Install and run offline](docs/QUICKSTART.md) · [Scoped transfer](core/AUTHORIZED-TRANSFER.md)
 
 **Build a program that can say “I don’t know.”** Give one Rust learner four observations and it can return an exact fraction. Give another learner one reading from a switch panel and it withholds the next answer. The source shows precisely what each learner is allowed to infer.
 
-[Run a client](docs/QUICKSTART.md) · [Replay scoped host recovery](examples/scoped-host/README.md) · [Explore the API](docs/API.md) · [Read the transfer mechanism](docs/TRANSFER.md) · [Work on a first task](CONTRIBUTING.md) · [Sponsor on GitHub](https://github.com/sponsors/yochaiak)
+[Run a client](docs/QUICKSTART.md) · [Replay scoped host recovery](docs/QUICKSTART.md#verify-scoped-host-recovery) · [Explore the API](docs/API.md) · [Read the transfer mechanism](docs/TRANSFER.md) · [Work on a first task](CONTRIBUTING.md) · [Sponsor on GitHub](https://github.com/sponsors/yochaiak)
 
 Yochai Akoka created SOUL to investigate whether intelligence can emerge from mathematics alone. This portable library and **SOUL Research** form the first release. The later **SOULDEX** application consumes a pinned copy. Research and Engine welcome independent checks and contributions.
 
-**SOUL Engine · Portable Rust inference by Yochai Akoka.** Use the official source archive and its [artifact verification instructions](RELEASE.md#verify-the-031-source-and-wasm). Similarly named registry packages are unrelated to this release. This Engine runs the four-byte profile and the scoped Rust exchange. In the separate Research kit, open `questions.html` to inspect archived Cycle 13 inquiry procedures. Their observation savings and higher total CPU are research results outside the portable API. Exact bilingual Word arithmetic in the later SOULDEX release is conventional application code.
+**SOUL Engine · Portable Rust inference by Yochai Akoka.** Use the official source archive and its [artifact verification instructions](RELEASE.md#verify-the-032-source-and-wasm). Similarly named registry packages are unrelated to this release. This Engine runs the four-byte profile and the scoped Rust exchange. In the separate Research kit, open `questions.html` to inspect archived Cycle 13 inquiry procedures. Their observation savings and higher total CPU are research results outside the portable API. Exact bilingual Word arithmetic in the later SOULDEX release is conventional application code.
 
 ## A first result without a registry
 

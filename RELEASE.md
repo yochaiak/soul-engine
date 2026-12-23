@@ -1,8 +1,25 @@
 # Releasing SOUL Engine
 
-## Qualify the 0.4.0 candidate
+## Verify the 0.4.0 source and Wasm
 
-Use the exact candidate commit and the [source receiver workflow](.github/workflows/release-source.yml). Keep the checked source archive, both WebAssembly modules, the file inventory, the checksum list and the receiver record together. The [candidate notes](docs/0.4.0-candidate.md) describe the change and the remaining release gate. Stable installs stay on 0.3.2 until 0.4.0 is published.
+Download all six assets from the [official 0.4.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.4.0) into an empty directory. The same public downloads are available without signing in.
+
+```sh
+(
+  set -e
+  base=https://github.com/yochaiak/soul-engine/releases/download/v0.4.0
+  for asset in SOUL-Engine-0.4.0-SOURCE.tar.gz soul_wasm.wasm soul_scoped_wasm.wasm SHA256SUMS SOURCE-FILES.json CHECKS.json
+  do
+    curl -q --no-netrc -fsSL "$base/$asset" -o "$asset"
+  done
+  printf '%s  SHA256SUMS\n' '94ae8c4306de90d271e0a05898cec0d6cfa0b4de6103349e0c459ba54dfe8a57' | shasum -a 256 -c -
+  shasum -a 256 -c SHA256SUMS
+)
+```
+
+With GNU coreutils, use `sha256sum -c` in place of `shasum -a 256 -c`. The checksum list is unsigned. Confirm its digest through a separately authenticated channel when publisher identity is required. After the checks pass, follow the [offline installation steps](docs/QUICKSTART.md).
+
+The published archive comes from [tag `v0.4.0`](https://github.com/yochaiak/soul-engine/tree/v0.4.0) at commit `c7e6e28e3a068d2ec13adaa0f91ef691f87d78ac`, which [PR #42](https://github.com/yochaiak/soul-engine/pull/42) merged. Pages inside that archive still call 0.4.0 a candidate. `CHECKS.json` identifies the exact source commit and the receiver runs.
 
 ## Verify the 0.3.2 source and Wasm
 
@@ -46,7 +63,7 @@ The workflow runs the local workspace check and reports the legacy and projectiv
 ```sh
 python3.11 -B tools/check.py --wasm
 git diff --exit-code HEAD
-python3.11 -B tools/source_kit.py ../SOUL-Engine-0.3.2-SOURCE.tar.gz
+python3.11 -B tools/source_kit.py ../SOUL-Engine-0.4.0-SOURCE.tar.gz
 ```
 
 Use a clean checkout of the release tag. The output path must be absent. Compare the resulting source archive digest with the release digest and run the offline installation and examples from a separate extraction of the delivered archive. Production signing belongs to the maintainer. Preserve the exact source archive, lockfiles, notices, receipts and checks together. Never overwrite published versions. Withdraw an affected version, identify the bad digest, describe the safe action and publish a distinct corrected version.

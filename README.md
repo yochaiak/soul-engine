@@ -2,11 +2,11 @@
 
 # SOUL Engine
 
-[Public roadmap](https://github.com/yochaiak/soul-research/issues/7) · [Stable Engine 0.3.2](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.2) · [Compatibility](https://github.com/yochaiak/soul-engine/blob/v0.3.2/COMPATIBILITY.md)
+[Public roadmap](https://github.com/yochaiak/soul-research/issues/7) · [Stable Engine 0.4.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.4.0) · [Compatibility](https://github.com/yochaiak/soul-engine/blob/v0.4.0/COMPATIBILITY.md)
 
 [Try the experiment](https://yochaiak.github.io/soul-research/#experiment) · [Live lab](https://yochaiak.github.io/soul-research/soul-demo.html) · [Historical Engine 0.1.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) · [SOUL Research](https://github.com/yochaiak/soul-research)
 
-**0.4.0 candidate** adds exact laws with exceptions. A law can be reported although a few rows break it, with the rows that disagree and a proof that no other law fits as well, or a plain statement that this could not be proven. [Guide and limits](docs/EXCEPTIONS.md) · [Candidate notes](docs/0.4.0-candidate.md)
+**0.4.0** adds exact laws with exceptions. A law can be reported although a few rows break it, with the rows that disagree and a proof that no other law fits as well, or a plain statement that this could not be proven. [Guide and limits](docs/EXCEPTIONS.md) · [Install and run offline](docs/QUICKSTART.md)
 
 **0.3.2** improves the scoped Rust and JavaScript/WebAssembly host examples. The hosts can recover an approved staged generation and reproduce the same verified batch preview. The release retains the SULK v1 envelope and the legacy four-byte interaction profile. [Install and run offline](docs/QUICKSTART.md) · [Scoped transfer](core/AUTHORIZED-TRANSFER.md)
 

@@ -1,9 +1,9 @@
 # Build a first client
 
-Download and [verify the 0.3.2 release assets](../RELEASE.md#verify-the-032-source-and-wasm) in an empty directory. Start in that directory and extract the published source archive.
+Download and [verify the 0.4.0 release assets](../RELEASE.md#verify-the-040-source-and-wasm) in an empty directory. Start in that directory and extract the published source archive.
 
 ```sh
-tar -xzf SOUL-Engine-0.3.2-SOURCE.tar.gz
+tar -xzf SOUL-Engine-0.4.0-SOURCE.tar.gz
 cd soul-engine
 ```
 
@@ -43,7 +43,7 @@ CARGO_TARGET_DIR="$scratch/target" cargo build --locked --offline --manifest-pat
 node examples/scoped-host/verify.mjs "$scratch/target/debug/soul-scoped-host" ../soul_scoped_wasm.wasm
 ```
 
-The success line reports recovery and preview in both Rust and JavaScript directions with 128 exact predictions. The fixture also exercises stale-generation refusal and checks that rejected records preserve the store. See the [scoped host example](https://github.com/yochaiak/soul-engine/tree/v0.3.2/examples/scoped-host).
+The success line reports recovery and preview in both Rust and JavaScript directions with 128 exact predictions. The fixture also exercises stale-generation refusal and checks that rejected records preserve the store. See the [scoped host example](https://github.com/yochaiak/soul-engine/tree/v0.4.0/examples/scoped-host).
 
 ## Embed or extend
 

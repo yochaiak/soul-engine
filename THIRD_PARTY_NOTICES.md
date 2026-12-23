@@ -4,6 +4,10 @@ The [workspace lockfile](Cargo.lock) lists the local packages `soul-runtime`, `s
 
 The original 0.1.0 distribution module was 20,591 bytes with SHA-256 `eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7`. The [historical linker inventory](notices/rust-1.97.1/inventory.json) concerns that binary. Preserve the included Rust copyright and license records when redistributing a module built with this toolchain.
 
+## Data in an example
+
+[`debt_to_the_penny.rs`](core/examples/debt_to_the_penny.rs) contains twelve rows of [Debt to the Penny](https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/) by the U.S. Department of the Treasury, Bureau of the Fiscal Service, retrieved on 23 December 2026. It is a U.S. Government work. The publisher offers its data [free, without restriction, and available to copy, adapt and redistribute](https://fiscaldata.treasury.gov/api-documentation/#license-and-authorization). The rows are used only by that example and do not enter the library, the command or the WebAssembly modules.
+
 ## Rust runtime notices
 
 - **Rust Standard Library 1.97.1.** Copyright The Rust Project Developers and contributors. The general terms are Apache-2.0 or MIT, with specific exceptions in the [complete installed library copyright record](notices/rust-1.97.1/COPYRIGHT-library.html). Preserve the [Apache 2.0](notices/rust-1.97.1/licenses/Apache-2.0.txt), [MIT](notices/rust-1.97.1/licenses/MIT.txt), [Unicode 3.0](notices/rust-1.97.1/licenses/Unicode-3.0.txt) and [BSD 2-Clause](notices/rust-1.97.1/licenses/BSD-2-Clause.txt) texts with that record. The library record includes components for other targets and build steps. Its list is broader than this module.

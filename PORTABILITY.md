@@ -48,7 +48,7 @@ The module is `target/wasm32-unknown-unknown/release/soul_wasm.wasm`. Configure 
 
 ## Release and historical measurements
 
-Engine 0.3.1 uses Rust and Cargo 1.97.1, Python 3.11 or newer and Node.js. The [0.3.1 release check record](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.1) identifies the native and Wasm receiver runs for its exact source archive. Install `rust-src` and `wasm32-unknown-unknown` to reproduce the distribution modules. The scoped module is a separate artifact and uses the host's verification and generation storage. [Scoped Wasm example](examples/scoped-wasm/README.md).
+Engine 0.4.0 uses Rust and Cargo 1.97.1, Python 3.11 or newer and Node.js. `CHECKS.json` in the [0.4.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.4.0) identifies the native and Wasm receiver runs for its exact source archive. They passed on [Linux x86-64, Linux ARM64, macOS ARM64 and Windows x64](https://github.com/yochaiak/soul-engine/actions/runs/51424653911). The browser checks were not repeated because both Wasm modules are byte-identical to 0.3.2. Install `rust-src` and `wasm32-unknown-unknown` to reproduce the distribution modules. The scoped module is a separate artifact and uses the host's verification and generation storage. [Scoped Wasm example](examples/scoped-wasm/README.md).
 
 For 0.3.0, use Rust and Cargo 1.97.1, Python 3.11 or newer, Node.js with WebAssembly support and the `wasm32-unknown-unknown` target. Add the `rust-src` component to reproduce the distribution module. See `CHECKS.json` in the [0.3.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.3.0) for the qualification of that particular archive and its execution targets.
 

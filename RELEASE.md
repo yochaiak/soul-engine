@@ -72,7 +72,7 @@ The manual Source distribution receiver workflow sends the one Linux-generated a
 
 ## Repeat the 0.1.0 comparison
 
-Start at the 0.3.0 source root. Download [the published 0.1.0 source and Wasm](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) as `../historical-0.1.0/SOURCE.tar.gz` and `../historical-0.1.0/soul_wasm.wasm`. Verify the historical source digest `229f7fd9f81ba2415312cc9a653e359a542773775d3fdc691c62de2a7bb63679` and module digest `eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7` before extraction. The commands use Rust 1.97.1 with `rust-src` and the `wasm32-unknown-unknown` target, Python 3.11 or newer and Node.js.
+Start at the 0.4.0 source root. Download [the published 0.1.0 source and Wasm](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) as `../historical-0.1.0/SOURCE.tar.gz` and `../historical-0.1.0/soul_wasm.wasm`. Verify the historical source digest `229f7fd9f81ba2415312cc9a653e359a542773775d3fdc691c62de2a7bb63679` and module digest `eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7` before extraction. The commands use Rust 1.97.1 with `rust-src` and the `wasm32-unknown-unknown` target, Python 3.11 or newer and Node.js.
 
 ```sh
 historical=../historical-0.1.0
@@ -91,7 +91,7 @@ The [distribution build](THIRD_PARTY_NOTICES.md) remaps source paths. The replay
 
 ## Repeat the scoped 0.2.0 comparison
 
-Download the published [0.2.0 source archive](https://github.com/yochaiak/soul-engine/releases/download/v0.2.0/SOUL-Engine-0.2.0-SOURCE.tar.gz). From the extracted 0.3.0 source root, run:
+Download the published [0.2.0 source archive](https://github.com/yochaiak/soul-engine/releases/download/v0.2.0/SOUL-Engine-0.2.0-SOURCE.tar.gz). From the extracted 0.4.0 source root, run:
 
 ```sh
 python3 -IBS tools/check_scoped_compatibility.py /path/to/SOUL-Engine-0.2.0-SOURCE.tar.gz

@@ -2,13 +2,13 @@
 
 # SOUL Engine
 
-[Public roadmap](https://github.com/yochaiak/soul-research/issues/7) · [Stable Engine 0.4.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.4.0) · [Compatibility](https://github.com/yochaiak/soul-engine/blob/v0.4.0/COMPATIBILITY.md)
+[Public roadmap](https://github.com/yochaiak/soul-research/issues/7) · [Stable Engine 0.5.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.5.0) · [Compatibility](https://github.com/yochaiak/soul-engine/blob/v0.5.0/COMPATIBILITY.md)
 
 [Try the experiment](https://yochaiak.github.io/soul-research/#experiment) · [Live lab](https://yochaiak.github.io/soul-research/soul-demo.html) · [Historical Engine 0.1.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) · [SOUL Research](https://github.com/yochaiak/soul-research)
 
-**0.4.0** adds exact laws with exceptions. A law can be reported although a few rows break it, with the rows that disagree and a proof that no other law fits as well, or a plain statement that this could not be proven. [Guide and limits](docs/EXCEPTIONS.md) · [Install and run offline](docs/QUICKSTART.md)
+**0.5.0** finds the exact law behind rounded percentages, rates and averages. It names the rows that disagree and proves whether other weights on the chosen step fit as well, or says that it could not. In a confirming run on 61 new public tables it proved 96 of 149 rules that publishers state for their own columns. RANSAC finds the same weights and cannot prove them. [Guide and limits](docs/ROUNDING.md) · [Study](docs/ROUNDING-STUDY.md) · [Changelog](CHANGELOG.md) · [Install and run offline](docs/QUICKSTART.md)
 
-**0.5.0 candidate** finds the exact law behind rounded percentages, rates and averages. It names the rows that disagree and proves whether other weights on the chosen step fit as well, or says that it could not. In a confirming run on 61 new public tables it proved 96 of 149 rules that publishers state for their own columns. RANSAC finds the same weights and cannot prove them. [Guide and limits](docs/ROUNDING.md) · [Study](docs/ROUNDING-STUDY.md) · [Candidate notes](docs/0.5.0-candidate.md) · [Changelog](CHANGELOG.md)
+**0.4.0** added exact laws with exceptions. A law can be reported although a few rows break it, with the rows that disagree and a proof that no other law fits as well, or a plain statement that this could not be proven. [Guide and limits](docs/EXCEPTIONS.md)
 
 **0.3.2** improves the scoped Rust and JavaScript/WebAssembly host examples. The hosts can recover an approved staged generation and reproduce the same verified batch preview. The release retains the SULK v1 envelope and the legacy four-byte interaction profile. [Install and run offline](docs/QUICKSTART.md) · [Scoped transfer](core/AUTHORIZED-TRANSFER.md)
 
@@ -18,7 +18,7 @@
 
 Yochai Akoka created SOUL to investigate whether intelligence can emerge from mathematics alone. This portable library and **SOUL Research** formed the first release. **[SOULDEX](https://github.com/yochaiak/souldex-public)** is published separately. Its Desktop application contains its own pinned copy, derived from Engine 0.1.0. Research and Engine welcome independent checks and contributions.
 
-**SOUL Engine · Portable Rust inference by Yochai Akoka.** Use the official source archive and its [artifact verification instructions](RELEASE.md#verify-the-040-source-and-wasm). Similarly named registry packages are unrelated to this release. This Engine runs the four-byte profile and the scoped Rust exchange. In the separate Research kit, open `questions.html` to inspect archived Cycle 13 inquiry procedures. Their observation savings and higher total CPU are research results outside the portable API. Exact bilingual Word arithmetic in SOULDEX is conventional application code.
+**SOUL Engine · Portable Rust inference by Yochai Akoka.** Use the official source archive and its [artifact verification instructions](RELEASE.md#verify-the-050-source-and-wasm). Similarly named registry packages are unrelated to this release. This Engine runs the four-byte profile and the scoped Rust exchange. In the separate Research kit, open `questions.html` to inspect archived Cycle 13 inquiry procedures. Their observation savings and higher total CPU are research results outside the portable API. Exact bilingual Word arithmetic in SOULDEX is conventional application code.
 
 ## A first result without a registry
 

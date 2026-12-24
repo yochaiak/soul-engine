@@ -1,9 +1,9 @@
 # Build a first client
 
-Download and [verify the 0.4.0 release assets](../RELEASE.md#verify-the-040-source-and-wasm) in an empty directory. Start in that directory and extract the published source archive.
+Download and [verify the 0.5.0 release assets](../RELEASE.md#verify-the-050-source-and-wasm) in an empty directory. Start in that directory and extract the published source archive.
 
 ```sh
-tar -xzf SOUL-Engine-0.4.0-SOURCE.tar.gz
+tar -xzf SOUL-Engine-0.5.0-SOURCE.tar.gz
 cd soul-engine
 ```
 

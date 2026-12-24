@@ -1,8 +1,25 @@
 # Releasing SOUL Engine
 
-## Qualify the 0.5.0 candidate
+## Verify the 0.5.0 source and Wasm
 
-Use the exact candidate commit and the [source receiver workflow](.github/workflows/release-source.yml). Keep the checked source archive, both WebAssembly modules, the file inventory, the checksum list and the receiver record together. The [candidate notes](docs/0.5.0-candidate.md) describe the change and the remaining release gate. Stable installs stay on 0.4.0 until 0.5.0 is published.
+Download all six assets from the [official 0.5.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.5.0) into an empty directory. The same public downloads are available without signing in.
+
+```sh
+(
+  set -e
+  base=https://github.com/yochaiak/soul-engine/releases/download/v0.5.0
+  for asset in SOUL-Engine-0.5.0-SOURCE.tar.gz soul_wasm.wasm soul_scoped_wasm.wasm SHA256SUMS SOURCE-FILES.json CHECKS.json
+  do
+    curl -q --no-netrc -fsSL "$base/$asset" -o "$asset"
+  done
+  printf '%s  SHA256SUMS\n' '817de5ac4edf91fa0cfad45d2dabde6d156160b1eefa81c48f56ab710bc43749' | shasum -a 256 -c -
+  shasum -a 256 -c SHA256SUMS
+)
+```
+
+With GNU coreutils, use `sha256sum -c` in place of `shasum -a 256 -c`. The checksum list is unsigned. Confirm its digest through a separately authenticated channel when publisher identity is required. After the checks pass, follow the [offline installation steps](docs/QUICKSTART.md).
+
+The published archive comes from [tag `v0.5.0`](https://github.com/yochaiak/soul-engine/tree/v0.5.0) at commit `4fb19cf543b64182741150820b3d683d273473e2`, which [PR #46](https://github.com/yochaiak/soul-engine/pull/46) merged. Pages inside that archive still call 0.5.0 a candidate. `CHECKS.json` identifies the exact source commit and the receiver runs.
 
 ## Verify the 0.4.0 source and Wasm
 
@@ -67,7 +84,7 @@ The workflow runs the local workspace check and reports the legacy and projectiv
 ```sh
 python3.11 -B tools/check.py --wasm
 git diff --exit-code HEAD
-python3.11 -B tools/source_kit.py ../SOUL-Engine-0.4.0-SOURCE.tar.gz
+python3.11 -B tools/source_kit.py ../SOUL-Engine-0.5.0-SOURCE.tar.gz
 ```
 
 Use a clean checkout of the release tag. The output path must be absent. Compare the resulting source archive digest with the release digest and run the offline installation and examples from a separate extraction of the delivered archive. Production signing belongs to the maintainer. Preserve the exact source archive, lockfiles, notices, receipts and checks together. Never overwrite published versions. Withdraw an affected version, identify the bad digest, describe the safe action and publish a distinct corrected version.
@@ -76,7 +93,7 @@ The manual Source distribution receiver workflow sends the one Linux-generated a
 
 ## Repeat the 0.1.0 comparison
 
-Start at the 0.4.0 source root. Download [the published 0.1.0 source and Wasm](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) as `../historical-0.1.0/SOURCE.tar.gz` and `../historical-0.1.0/soul_wasm.wasm`. Verify the historical source digest `229f7fd9f81ba2415312cc9a653e359a542773775d3fdc691c62de2a7bb63679` and module digest `eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7` before extraction. The commands use Rust 1.97.1 with `rust-src` and the `wasm32-unknown-unknown` target, Python 3.11 or newer and Node.js.
+Start at the 0.5.0 source root. Download [the published 0.1.0 source and Wasm](https://github.com/yochaiak/soul-engine/releases/tag/v0.1.0) as `../historical-0.1.0/SOURCE.tar.gz` and `../historical-0.1.0/soul_wasm.wasm`. Verify the historical source digest `229f7fd9f81ba2415312cc9a653e359a542773775d3fdc691c62de2a7bb63679` and module digest `eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7` before extraction. The commands use Rust 1.97.1 with `rust-src` and the `wasm32-unknown-unknown` target, Python 3.11 or newer and Node.js.
 
 ```sh
 historical=../historical-0.1.0
@@ -95,7 +112,7 @@ The [distribution build](THIRD_PARTY_NOTICES.md) remaps source paths. The replay
 
 ## Repeat the scoped 0.2.0 comparison
 
-Download the published [0.2.0 source archive](https://github.com/yochaiak/soul-engine/releases/download/v0.2.0/SOUL-Engine-0.2.0-SOURCE.tar.gz). From the extracted 0.4.0 source root, run:
+Download the published [0.2.0 source archive](https://github.com/yochaiak/soul-engine/releases/download/v0.2.0/SOUL-Engine-0.2.0-SOURCE.tar.gz). From the extracted 0.5.0 source root, run:
 
 ```sh
 python3 -IBS tools/check_scoped_compatibility.py /path/to/SOUL-Engine-0.2.0-SOURCE.tar.gz

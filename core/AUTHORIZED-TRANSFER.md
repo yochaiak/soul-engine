@@ -1,6 +1,6 @@
 # Scoped Boolean transfer
 
-The Rust `authorized_transfer` module adds an explicit host-authorization boundary around the exact seven-switch learner. The SULK v1 wire format is the same in every release from 0.2.0 to 0.4.0. The native command and WebAssembly interface 1 exchange the [four-byte interaction profile](../COMPATIBILITY.md). The scoped envelope is available through the explicit Rust API and the optional [scoped WebAssembly module](../examples/scoped-wasm/README.md).
+The Rust `authorized_transfer` module adds an explicit host-authorization boundary around the exact seven-switch learner. The SULK v1 wire format is the same in every release from 0.2.0 to 0.5.0. The native command and WebAssembly interface 1 exchange the [four-byte interaction profile](../COMPATIBILITY.md). The scoped envelope is available through the explicit Rust API and the optional [scoped WebAssembly module](../examples/scoped-wasm/README.md).
 
 A learner derives its own four-byte interaction-order profile from nine completed Boolean lessons. The host verifies the actual grant and creates a `Permit` for a single source, recipient, scope, expected profile and generation. Authorization and transport trust belong to that host. Only the source's own learned profile is eligible for export. Current observations, prediction witnesses, lessons and answers remain local.
 

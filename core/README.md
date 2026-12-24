@@ -28,6 +28,8 @@ For an exact paired population with `n ≥ 3`, write `D = n·Σx² − (Σx)²`,
 
 **Laws with exceptions.** `robust::infer` acquires an exact law although a limited number of rows disagree with it. It names those rows and proves that no other law fits as many, or reports a tie, a proven absence or that it could not decide. A row that disagrees is not necessarily an error. See the [guide, proofs, measurements and limits](../docs/EXCEPTIONS.md). `cargo run --locked --offline -p soul-runtime --example debt_to_the_penny` applies it to twelve days of U.S. Treasury figures.
 
+**Laws behind rounded values.** `rounded::infer` does the same for a column that was rounded, such as a percentage, a rate or an average. You state how it was rounded and how fine the weights may be. The answer is about every law on that step. See the [guide, proofs, measurements and limits](../docs/ROUNDING.md). `cargo run --locked --offline -p soul-runtime --example census_change` applies it to twelve rows of census data.
+
 ## Exact relations
 
 `relations::Discovery` receives complete column profiles for up to eight columns on each side. Equal row counts, complete unique keys and matching domain signatures identify candidates. The caller must measure the entire domain overlap for every candidate. Only one surviving correspondence can be reported. The 32-byte numerical state holds counts and masks. The CLI retains full string sets to supply evidence. Tests compare all 225 pairs of four-element subsets of a six-value domain with set equality.

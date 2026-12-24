@@ -64,7 +64,7 @@ To check a rule you already know, build it with `Law::given` and pass it to `cer
 
 ## Limits
 
-- **Rounded values are not handled yet.** Work on them is in progress in [issue #44](https://github.com/yochaiak/soul-engine/issues/44). If a column holds a percentage or a tax rounded to cents, the exact law fails on most rows. The usual answer is `NoLaw`, which is correct but not useful.
+- **Rounded values need the other module.** If a column holds a percentage or a tax rounded to cents, the exact law fails on most rows. The usual answer here is `NoLaw`, which is correct but not useful. [Exact laws behind rounded values](ROUNDING.md) handles such columns.
 - **A row that disagrees is not necessarily an error.** The output can be wrong, an input can be wrong, or the rule may not apply to that row. The module cannot tell these apart.
 - **It can give up.** `Withheld` and `Incomplete` are normal results, most often when nearly all rows share the same few input values. Always pass scratch space if you can. A larger budget gives up more often and takes longer.
 - **The proof covers only the rows supplied.** It does not promise that the next row follows the law.

@@ -8,6 +8,8 @@
 
 **0.4.0** adds exact laws with exceptions. A law can be reported although a few rows break it, with the rows that disagree and a proof that no other law fits as well, or a plain statement that this could not be proven. [Guide and limits](docs/EXCEPTIONS.md) · [Install and run offline](docs/QUICKSTART.md)
 
+**Planned for 0.5.0:** the exact law behind rounded percentages, rates and averages, with the rows that disagree and a proof about every other law on the chosen step. It is on this branch and not in a release yet. [Guide and limits](docs/ROUNDING.md)
+
 **0.3.2** improves the scoped Rust and JavaScript/WebAssembly host examples. The hosts can recover an approved staged generation and reproduce the same verified batch preview. The release retains the SULK v1 envelope and the legacy four-byte interaction profile. [Install and run offline](docs/QUICKSTART.md) · [Scoped transfer](core/AUTHORIZED-TRANSFER.md)
 
 **Build a program that can say “I don’t know.”** Give one Rust learner four observations and it can return an exact fraction. Give another learner one reading from a switch panel and it withholds the next answer. The source shows precisely what each learner is allowed to infer.

@@ -71,7 +71,7 @@ jobs:
             ' _ "$receiver" "$RUNNER_TEMP/soul-baseline" "$RUNNER_TEMP/soul-results" | tee "$evidence/linux-receiver.log"
           cp "$RUNNER_TEMP/soul-results/soul_wasm.wasm" "$evidence/"
           cp "$RUNNER_TEMP/soul-results/soul_scoped_wasm.wasm" "$evidence/"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: checked-source-distribution
           path: ${{ runner.temp }}/soul-source-artifact

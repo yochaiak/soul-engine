@@ -1,12 +1,14 @@
 # Third-party notices for SOUL Engine
 
-The [workspace lockfile](Cargo.lock) lists the local packages `soul-runtime`, `soul-cli` and `soul-wasm` at 0.4.0. The separate examples also depend only on the delivered runtime. The [release guide](RELEASE.md) gives the verification and build instructions. Use the release manifest for the exact artifact hashes.
+The [workspace lockfile](Cargo.lock) lists the local packages `soul-runtime`, `soul-cli` and `soul-wasm` at 0.5.0. The separate examples also depend only on the delivered runtime. The [release guide](RELEASE.md) gives the verification and build instructions. Use the release manifest for the exact artifact hashes.
 
 The original 0.1.0 distribution module was 20,591 bytes with SHA-256 `eb4e064bab53b4ad26c4e6d415eb7379393f8d7ac9f288d71c84e4b328a027b7`. The [historical linker inventory](notices/rust-1.97.1/inventory.json) concerns that binary. Preserve the included Rust copyright and license records when redistributing a module built with this toolchain.
 
-## Data in an example
+## Data in examples
 
 [`debt_to_the_penny.rs`](core/examples/debt_to_the_penny.rs) contains twelve rows of [Debt to the Penny](https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/) by the U.S. Department of the Treasury, Bureau of the Fiscal Service, retrieved on 23 December 2026. It is a U.S. Government work. The publisher offers its data [free, without restriction, and available to copy, adapt and redistribute](https://fiscaldata.treasury.gov/api-documentation/#license-and-authorization). The rows are used only by that example and do not enter the library, the command or the WebAssembly modules.
+
+[`census_change.rs`](core/examples/census_change.rs) contains twelve rows of [Population and Housing, 2000 and 2010](https://data.wa.gov/d/tx5i-i2ja) by the Washington State Office of Financial Management, retrieved on 24 December 2026. The publisher states the licence as Public Domain. The rows are extracted from U.S. census files and are used only by that example.
 
 ## Rust runtime notices
 

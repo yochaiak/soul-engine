@@ -13,6 +13,7 @@ pub mod authorized_transfer;
 pub mod polynomial;
 pub mod relations;
 pub mod robust;
+pub mod rounded;
 pub mod transfer;
 
 /// Maximum number of accepted pulses in one independent replay.

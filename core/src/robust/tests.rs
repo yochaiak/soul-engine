@@ -1,22 +1,24 @@
-//! Small domains are compared with an oracle that never interpolates. It uses
-//! only the ranks of integer matrices over all subsets of the rows.
+//! Small tables are compared with an oracle that never interpolates. It uses
+//! only the ranks of integer matrices of a few rows.
 extern crate std;
 use super::*;
 use crate::polynomial;
 use std::{vec, vec::Vec};
 
-fn rank(mut rows: Vec<Vec<i64>>) -> usize {
-    let width = rows.first().map_or(0, Vec::len);
+/// A constant, at most three features and the output.
+type Line = [i64; MAX_FEATURES + 1];
+
+fn rank(mut lines: [Line; MAX_FEATURES + 1], width: usize) -> usize {
     let mut rank = 0;
     for column in 0..width {
-        let Some(pivot) = (rank..rows.len()).find(|&r| rows[r][column] != 0) else {
+        let Some(pivot) = (rank..lines.len()).find(|&r| lines[r][column] != 0) else {
             continue;
         };
-        rows.swap(rank, pivot);
-        let head = rows[rank].clone();
-        for row in &mut rows[rank + 1..] {
-            let factor = row[column];
-            for (value, &h) in row.iter_mut().zip(&head) {
+        lines.swap(rank, pivot);
+        let head = lines[rank];
+        for line in &mut lines[rank + 1..] {
+            let factor = line[column];
+            for (value, h) in line.iter_mut().zip(head) {
                 *value = *value * head[column] - h * factor;
             }
         }
@@ -25,53 +27,53 @@ fn rank(mut rows: Vec<Vec<i64>>) -> usize {
     rank
 }
 
-/// Agreement sets of all laws determined by the rows, and the size of the
-/// largest set that satisfies infinitely many laws.
+/// Agreement sets of all laws determined by p rows, and the size of the
+/// largest set that satisfies infinitely many laws. Such a set belongs to p-1
+/// independent rows whenever any p rows are independent.
 fn oracle(family: Family, rows: &[Row]) -> (Vec<u32>, usize) {
-    let lifted: Vec<Vec<i64>> = rows
+    let p = family.features();
+    let lines: Vec<Line> = rows
         .iter()
         .map(|row| {
             let x = row.inputs.map(|x| x as i64);
-            let mut line = match family {
-                Family::Polynomial { degree } => {
-                    (0..=u32::from(degree)).map(|k| x[0].pow(k)).collect()
-                }
-                Family::Affine { inputs } => {
-                    let mut line = vec![1];
-                    line.extend(&x[..inputs as usize]);
-                    line
-                }
-            };
-            line.push(row.output as i64);
+            let mut line = [0; MAX_FEATURES + 1];
+            for (j, slot) in line[..p].iter_mut().enumerate() {
+                *slot = match family {
+                    Family::Polynomial { .. } => x[0].pow(j as u32),
+                    Family::Affine { .. } => [1, x[0], x[1], x[2]][j],
+                };
+            }
+            line[p] = row.output as i64;
             line
         })
         .collect();
-    let p = family.features();
-    let mut full = Vec::new();
-    let mut deficient = 0;
+    let (mut laws, mut deficient) = (Vec::new(), 0);
     for set in 1u32..1 << rows.len() {
-        let chosen = |width: usize| -> Vec<Vec<i64>> {
-            (0..rows.len())
-                .filter(|i| set >> i & 1 == 1)
-                .map(|i| lifted[i][..width].to_vec())
-                .collect()
-        };
-        let features = rank(chosen(p));
-        if rank(chosen(p + 1)) != features {
+        let size = set.count_ones() as usize;
+        if size > p || size + 1 < p {
             continue;
         }
-        if features == p {
-            full.push(set);
+        let mut chosen = [[0; MAX_FEATURES + 1]; MAX_FEATURES + 1];
+        let members = (0..rows.len()).filter(|i| set >> i & 1 == 1);
+        for (slot, i) in chosen.iter_mut().zip(members) {
+            *slot = lines[i];
+        }
+        if rank(chosen, p) < size {
+            continue;
+        }
+        let mut agreeing = 0;
+        for (i, &line) in lines.iter().enumerate() {
+            chosen[MAX_FEATURES] = line;
+            agreeing |= u32::from(rank(chosen, p + 1) == size) << i;
+        }
+        if size == p {
+            laws.push(agreeing);
         } else {
-            deficient = deficient.max(set.count_ones() as usize);
+            deficient = deficient.max(agreeing.count_ones() as usize);
         }
     }
-    // A consistent full-rank set is a complete agreement set when maximal.
-    let laws = full
-        .iter()
-        .filter(|&&a| !full.iter().any(|&b| a != b && a & b == a))
-        .copied()
-        .collect();
+    laws.sort_unstable();
+    laws.dedup();
     (laws, deficient)
 }
 
@@ -368,15 +370,44 @@ fn large_and_sentinel_values_are_named_without_overflow() {
         .collect();
     let result = infer(Family::Affine { inputs: 3 }, &wide, 1, &mut []).unwrap();
     assert_eq!(result.outcome, Outcome::NoLaw);
-    // A law that holds beyond i128 is neither reported nor declared absent.
-    let sums: Vec<_> = wide
-        .iter()
-        .map(|row| Row {
-            output: row.inputs.iter().sum(),
+    // Small coefficients are recovered from residues and confirmed exactly,
+    // here with an odd and an even denominator.
+    let family = Family::Affine { inputs: 3 };
+    let mapped = |output: &dyn Fn([i128; 3]) -> i128| -> Vec<Row> {
+        let row = |row: &Row| Row {
+            output: output(row.inputs),
             ..*row
+        };
+        wide.iter().map(row).collect()
+    };
+    for (divisor, c) in [(3, [2, -7, 1]), (4, [3, 5, -9])] {
+        // The inputs are multiples of the divisor, so outputs are integers.
+        let mut rows = mapped(&|x| x[0] * c[0] + x[1] * c[1] + x[2] * c[2]);
+        for row in &mut rows {
+            row.inputs = row.inputs.map(|x| x * divisor);
+        }
+        rows[3].output += 1;
+        let result = infer(family, &rows, 1, &mut []).unwrap();
+        let Outcome::Unique(fit) = result.outcome else {
+            panic!("law was not certified: {result:?}")
+        };
+        let expected = ([0, c[0], c[1], c[2]], divisor);
+        assert_eq!(fit.law.coefficients(), Ok(expected));
+        assert_eq!(fit.law.exceptions(&rows).next(), Some(Ok(3)));
+    }
+    // A large coefficient is not recovered. The law is neither reported nor
+    // declared absent.
+    let steep: Vec<_> = (0..12i128)
+        .map(|k| {
+            let odd = [(1 << 47) + 1, (1 << 46) + 3, (1 << 45) + 5];
+            let inputs = [k * odd[0], k * k * odd[1], k * k * k * odd[2]];
+            Row {
+                inputs,
+                output: (inputs[0] << 70) + inputs[1] + inputs[2],
+            }
         })
         .collect();
-    let result = infer(Family::Affine { inputs: 3 }, &sums, 1, &mut []).unwrap();
+    let result = infer(family, &steep, 1, &mut []).unwrap();
     assert_eq!(result.outcome, Outcome::Incomplete);
     assert!(result.evidence.unresolved > 0);
     // Determinants divisible by 2^128 hide independence, which is refused.
@@ -430,18 +461,79 @@ fn ties_missing_support_and_unproven_answers_stay_explicit() {
     ));
 
     // One row with another input leaves a single group, and one exception
-    // could belong to it. Neither certificate decides, so y = 5x is withheld.
+    // could belong to it, so y = 5x is withheld. With space to extend laws at
+    // the repeated input, it is proven to be the only best law.
     let thin = [0, 0, 0, 0, 1, 0, 0].map(|x| Row::single(x, 5 * x));
     let mut thin = thin.to_vec();
     thin[6].output = 9;
     assert!(matches!(
-        infer(line, &thin, 1, &mut scratch).unwrap().outcome,
+        infer(line, &thin, 1, &mut []).unwrap().outcome,
         Outcome::Withheld {
             agreement: 6,
             rival_bound: 6,
             ..
         }
     ));
+    assert!(matches!(
+        infer(line, &thin, 1, &mut scratch).unwrap().outcome,
+        Outcome::Unsupported { agreement: 6, .. }
+    ));
+}
+
+#[test]
+fn crowded_inputs_match_the_rank_oracle() {
+    // Seven rows follow 1 + x and seven follow 3x/2, which shares only the
+    // rows at x = 2. Neither may hide the other.
+    let points = [(0, 0), (2, 3), (1, 2), (0, 0), (2, -1), (2, 3)];
+    let more = [(0, 0), (0, 1), (0, 1), (0, 0), (2, 3), (0, 1)];
+    let rows = [points, more].concat();
+    let rows: Vec<_> = rows.iter().map(|&(x, y)| Row::single(x, y)).collect();
+    let line = Family::Polynomial { degree: 1 };
+    assert!(matches!(
+        infer(line, &rows, 5, &mut [0; 12]).unwrap().outcome,
+        Outcome::Ambiguous { agreement: 7, .. }
+    ));
+
+    // Most rows share some inputs, and other laws compete on the rest.
+    let mut state = 11u64;
+    let mut draw = |base: u64| {
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1);
+        i128::from((state >> 33) % base)
+    };
+    for (family, n) in [
+        (line, 11),
+        (Family::Polynomial { degree: 2 }, 11),
+        (Family::Affine { inputs: 2 }, 11),
+        (Family::Affine { inputs: 3 }, 10),
+    ] {
+        let mut tally = Tally::default();
+        for _ in 0..250 {
+            let shared = [draw(2), draw(2), draw(2)];
+            let share = 2 + draw(9);
+            let laws = [0; 3].map(|_| [0; 4].map(|_| draw(3) - 1));
+            let rows: Vec<_> = (0..n)
+                .map(|_| {
+                    let crowded = draw(12) < share;
+                    let mut inputs = [draw(3), draw(3), draw(3)];
+                    for (j, x) in inputs.iter_mut().enumerate() {
+                        if crowded && shared[j] == 1 || j >= family.inputs() {
+                            *x = 0;
+                        }
+                    }
+                    let c = laws[if crowded { 0 } else { draw(3) as usize }];
+                    let noise = if draw(8) == 0 { draw(3) } else { 0 };
+                    let terms: i128 = (0..3).map(|j| c[j] * inputs[j]).sum();
+                    let output = terms + noise + if crowded { 0 } else { c[3] };
+                    Row { inputs, output }
+                })
+                .collect();
+            judge(family, &rows, &mut tally);
+        }
+        let decided = tally.0[0] + tally.0[1] + tally.0[3] + tally.0[4];
+        assert!(decided > 2 * (tally.0[2] + tally.0[5]), "{:?}", tally.0);
+    }
 }
 
 #[test]

@@ -1,5 +1,7 @@
 # Releasing SOUL Engine
 
+`CHECKS.json` in the releases 0.3.1 to 0.5.0 names the source commit by an earlier number of the same contents. The release tags lead to the present commits.
+
 ## Verify the 0.5.0 source and Wasm
 
 Download all six assets from the [official 0.5.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.5.0) into an empty directory. The same public downloads are available without signing in.
@@ -19,7 +21,7 @@ Download all six assets from the [official 0.5.0 release](https://github.com/yoc
 
 With GNU coreutils, use `sha256sum -c` in place of `shasum -a 256 -c`. The checksum list is unsigned. Confirm its digest through a separately authenticated channel when publisher identity is required. After the checks pass, follow the [offline installation steps](docs/QUICKSTART.md).
 
-The published archive comes from [tag `v0.5.0`](https://github.com/yochaiak/soul-engine/tree/v0.5.0) at commit `4fb19cf543b64182741150820b3d683d273473e2`, which [PR #46](https://github.com/yochaiak/soul-engine/pull/46) merged. Pages inside that archive still call 0.5.0 a candidate. `CHECKS.json` identifies the exact source commit and the receiver runs.
+The published archive comes from [tag `v0.5.0`](https://github.com/yochaiak/soul-engine/tree/v0.5.0) at commit `e7bd7885fcd0daee0dfdd12d2f4ccf8feff6212a`, which [PR #46](https://github.com/yochaiak/soul-engine/pull/46) merged. Pages inside that archive still call 0.5.0 a candidate. `CHECKS.json` identifies the exact source commit and the receiver runs.
 
 ## Verify the 0.4.0 source and Wasm
 
@@ -40,7 +42,7 @@ Download all six assets from the [official 0.4.0 release](https://github.com/yoc
 
 With GNU coreutils, use `sha256sum -c` in place of `shasum -a 256 -c`. The checksum list is unsigned. Confirm its digest through a separately authenticated channel when publisher identity is required. After the checks pass, follow the [offline installation steps](docs/QUICKSTART.md).
 
-The published archive comes from [tag `v0.4.0`](https://github.com/yochaiak/soul-engine/tree/v0.4.0) at commit `c7e6e28e3a068d2ec13adaa0f91ef691f87d78ac`, which [PR #42](https://github.com/yochaiak/soul-engine/pull/42) merged. Pages inside that archive still call 0.4.0 a candidate. `CHECKS.json` identifies the exact source commit and the receiver runs.
+The published archive comes from [tag `v0.4.0`](https://github.com/yochaiak/soul-engine/tree/v0.4.0) at commit `25af4ba8cb16fe8763fb94ad4fd4ebf06ae186fb`, which [PR #42](https://github.com/yochaiak/soul-engine/pull/42) merged. Pages inside that archive still call 0.4.0 a candidate. `CHECKS.json` identifies the exact source commit and the receiver runs.
 
 ## Verify the 0.3.2 source and Wasm
 
@@ -61,7 +63,7 @@ Download all six assets from the [official 0.3.2 release](https://github.com/yoc
 
 With GNU coreutils, use `sha256sum -c` in place of `shasum -a 256 -c`. The checksum list is unsigned. Confirm its digest through a separately authenticated channel when publisher identity is required. After the checks pass, follow the [offline installation and scoped-host steps](docs/QUICKSTART.md).
 
-The published archive comes from [tag `v0.3.2`](https://github.com/yochaiak/soul-engine/tree/v0.3.2) at commit `4b03e305c715a6d1e8106bb59d23efa9e73280ec`. The tagged source recorded in [PR #37](https://github.com/yochaiak/soul-engine/pull/37) branches from default-branch commit `e819de10`. Use the pinned archive or tag to build the released version. `CHECKS.json` identifies the exact source commit and verified receiver runs. [Signed-out verification](https://github.com/yochaiak/soul-engine/issues/38)
+The published archive comes from [tag `v0.3.2`](https://github.com/yochaiak/soul-engine/tree/v0.3.2) at commit `3aeeee3747aebc7227fba9a6dff0f999968688dc`. The tagged source recorded in [PR #37](https://github.com/yochaiak/soul-engine/pull/37) branches from default-branch commit `77806c26`. Use the pinned archive or tag to build the released version. `CHECKS.json` identifies the exact source commit and verified receiver runs. [Signed-out verification](https://github.com/yochaiak/soul-engine/issues/38)
 
 ## Verify the 0.3.1 source and Wasm
 

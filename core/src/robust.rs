@@ -21,6 +21,11 @@ pub const MAX_INPUTS: usize = 3;
 pub const MAX_FEATURES: usize = MAX_INPUTS + 1;
 /// Largest exception set whose best common law is enumerated.
 pub const MAX_ENUMERATED_EXCEPTIONS: usize = 64;
+/// Partial laws that are extended further at each step.
+const MAX_FLATS: usize = 4;
+/// Groups and rows sampled to find many rows that depend on few.
+const FLAT_SAMPLES: usize = 16;
+const FLAT_WITNESSES: usize = 64;
 /// Minors of the first lines of a matrix, indexed by their columns as bits.
 type Minors = [i128; 1 << MAX_FEATURES];
 
@@ -41,7 +46,7 @@ pub enum Refusal {
 /// when i128 is exceeded. `Residues` works modulo 2^128 and never refuses.
 /// Reduction is a ring homomorphism, so unequal residues prove unequal
 /// integers at any magnitude. Equal residues alone prove nothing.
-trait Ring {
+pub(crate) trait Ring {
     fn add(a: i128, b: i128) -> Result<i128, Refusal>;
     fn sub(a: i128, b: i128) -> Result<i128, Refusal>;
     fn mul(a: i128, b: i128) -> Result<i128, Refusal>;
@@ -49,7 +54,7 @@ trait Ring {
     /// (x, x^2, y) of a small law then stay near the size of x.
     fn primitive(_equation: &mut [i128]) {}
 }
-enum Integers {}
+pub(crate) enum Integers {}
 enum Residues {}
 
 impl Ring for Integers {
@@ -137,70 +142,24 @@ impl Family {
         others: impl Iterator<Item = usize>,
     ) -> Result<Minors, Refusal> {
         let frame = Frame::new(self, &rows[first]);
-        let target = self.features() - 1;
         let mut minors = [0; 1 << MAX_FEATURES];
         minors[0] = 1;
         for (above, i) in others.enumerate() {
-            let mut line = [0; MAX_FEATURES];
-            let features = frame.features::<R>(&rows[i].inputs)?;
-            line[..target].copy_from_slice(&features[1..=target]);
-            line[target] = frame.target::<R>(&rows[i])?;
-            R::primitive(&mut line[..=target]);
-            expand::<R>(&mut minors, &line[..=target], above)?;
+            let line = frame.line::<R>(&rows[i])?;
+            expand::<R>(&mut minors, &line[..self.features()], above)?;
         }
         Ok(minors)
-    }
-
-    /// Whether row i is independent of an independent group of fewer than p
-    /// rows. A nonzero residue proves it. A zero residue only skips the row.
-    fn independent(self, rows: &[Row], group: &[usize], i: usize) -> bool {
-        let Some((&first, others)) = group.split_first() else {
-            return true;
-        };
-        if self.inputs() == 1 {
-            // Distinct inputs give independent Vandermonde rows.
-            return group
-                .iter()
-                .all(|&g| rows[g].inputs[0] != rows[i].inputs[0]);
-        }
-        let others = others.iter().copied().chain([i]);
-        self.minors::<Residues>(rows, first, others)
-            .is_ok_and(|minors| {
-                selections(group.len(), self.features() - 1).any(|columns| minors[columns] != 0)
-            })
-    }
-
-    /// Whether no law satisfies an independent group together with row i:
-    /// its features depend on the group exactly and its target does not.
-    fn contradicts(self, rows: &[Row], group: &[usize], i: usize) -> bool {
-        let Some((&first, others)) = group.split_first() else {
-            return false;
-        };
-        let used = self.inputs();
-        if used == 1 {
-            return group.iter().any(|&g| {
-                rows[g].inputs[0] == rows[i].inputs[0] && rows[g].output != rows[i].output
-            });
-        }
-        let others = || others.iter().copied().chain([i]);
-        let target = self.features() - 1;
-        let size = group.len();
-        self.minors::<Residues>(rows, first, others())
-            .is_ok_and(|minors| selections(size, target + 1).any(|columns| minors[columns] != 0))
-            && self
-                .minors::<Integers>(rows, first, others())
-                .is_ok_and(|minors| selections(size, target).all(|columns| minors[columns] == 0))
     }
 
     /// Whether every choice of at most p rows from the block and row i stays
     /// independent. The block already has this property and at most p rows.
     fn general(self, rows: &[Row], block: &[usize], i: usize) -> bool {
         if block.len() < self.features() {
-            return self.independent(rows, block, i);
+            return Span::of(self, rows, block).independent(i);
         }
         (0..block.len()).all(|omitted| {
             let group = without(block, omitted);
-            self.independent(rows, &group[..block.len() - 1], i)
+            Span::of(self, rows, &group[..block.len() - 1]).independent(i)
         })
     }
 
@@ -233,62 +192,35 @@ impl Family {
         }))
     }
 
-    /// Restart an exact learner whenever a member contradicts it. The rows of
-    /// each restart are disjoint and satisfy no common law, so every law has
-    /// at least this many exceptions. Counting stops above the limit.
-    fn contradictions(
-        self,
-        rows: &[Row],
-        members: impl Iterator<Item = usize>,
-        limit: usize,
-    ) -> usize {
-        let mut group = [0; MAX_FEATURES];
-        let (mut length, mut count) = (0, 0);
-        let mut law: Option<Law> = None;
-        for i in members {
-            let contradicted = match law {
-                Some(law) => law.agrees::<Residues>(&rows[i]) == Ok(false),
-                None if self.independent(rows, &group[..length], i) => {
-                    group[length] = i;
-                    length += 1;
-                    if length == self.features() {
-                        law = self
-                            .through::<Residues>(rows, &group[..length])
-                            .unwrap_or(None);
-                        if law.is_none() {
-                            length = 0;
-                        }
-                    }
-                    false
-                }
-                None => self.contradicts(rows, &group[..length], i),
-            };
-            if contradicted {
-                count += 1;
-                if count > limit {
-                    break;
-                }
-                (length, law) = (0, None);
-            }
+    /// The law through a group whose determinants exceed i128. Write D as
+    /// 2^t * u with u odd. Modulo 2^(128-t), a residue N * u^-1 is 2^t * N/D,
+    /// and Euclid's algorithm recovers that fraction if it is small. The law
+    /// is accepted only if exact integers confirm every row of the group. The
+    /// nonzero residue of D then makes it the only law through the group.
+    fn lifted(self, rows: &[Row], group: &[usize]) -> Result<Law, Refusal> {
+        type Z = Integers;
+        let mut law = self
+            .through::<Residues>(rows, group)?
+            .ok_or(Refusal::Unidentifiable)?;
+        let twos = law.denominator.trailing_zeros();
+        let inverse = inverse(law.denominator as u128 >> twos);
+        // Unused numerators are zero, which gives the fraction 0/1.
+        let fraction = |n| small_fraction((n as u128).wrapping_mul(inverse), twos);
+        let fractions = law.numerators.map(fraction);
+        let mut common = 1;
+        for (_, b) in fractions {
+            common = Z::mul(common, b / gcd(common as u128, b as u128) as i128)?;
         }
-        count
-    }
-
-    /// Greedy disjoint determining groups in the order of the members.
-    fn packed(self, rows: &[Row], members: impl Iterator<Item = usize>) -> usize {
-        let mut group = [0; MAX_FEATURES];
-        let (mut length, mut count) = (0, 0);
-        for i in members {
-            if self.independent(rows, &group[..length], i) {
-                group[length] = i;
-                length += 1;
-                if length == self.features() {
-                    count += 1;
-                    length = 0;
-                }
-            }
+        for (numerator, (a, b)) in law.numerators.iter_mut().zip(fractions) {
+            *numerator = Z::mul(a, common / b)?;
         }
-        count
+        law.denominator = Z::mul(common, 1 << twos)?;
+        let law = law.reduced()?;
+        if group.iter().all(|&i| law.matches(&rows[i]) == Ok(true)) {
+            Ok(law)
+        } else {
+            Err(Refusal::Overflow)
+        }
     }
 
     /// Upper bound on the members that two distinct laws can both satisfy.
@@ -318,7 +250,7 @@ impl Family {
                 return largest_multiplicities(rows, indices, roots);
             }
         }
-        size - self.packed(rows, members())
+        size - Span::of(self, rows, &[]).packed(self.features(), members())
     }
 
     /// Upper bound on the rows of a small set that any single law satisfies.
@@ -340,7 +272,8 @@ impl Family {
             order[..total].copy_from_slice(exceptional);
             largest_multiplicities(rows, &mut order[..total], p - 1)
         } else {
-            total - self.packed(rows, exceptional.iter().map(|&i| i as usize))
+            let members = exceptional.iter().map(|&i| i as usize);
+            total - Span::of(self, rows, &[]).packed(p, members)
         };
         let mut positions: [usize; MAX_FEATURES] = core::array::from_fn(|k| k);
         loop {
@@ -412,6 +345,244 @@ impl Frame {
 
     fn target<R: Ring>(&self, row: &Row) -> Result<i128, Refusal> {
         R::sub(row.output, self.output)
+    }
+
+    /// Nonconstant features followed by the target.
+    fn equation<R: Ring>(&self, row: &Row) -> Result<[i128; MAX_FEATURES], Refusal> {
+        let target = self.family.features() - 1;
+        let features = self.features::<R>(&row.inputs)?;
+        let mut line = [0; MAX_FEATURES];
+        line[..target].copy_from_slice(&features[1..=target]);
+        line[target] = self.target::<R>(row)?;
+        Ok(line)
+    }
+
+    fn line<R: Ring>(&self, row: &Row) -> Result<[i128; MAX_FEATURES], Refusal> {
+        let mut line = self.equation::<R>(row)?;
+        R::primitive(&mut line);
+        Ok(line)
+    }
+}
+
+/// Independent rows, at most p of them, and the minors that relate another row
+/// to them. The minors are kept, so another row costs one expansion. Minors of
+/// fewer rows stay valid when later rows are dropped.
+#[derive(Clone, Copy)]
+struct Span<'a> {
+    family: Family,
+    rows: &'a [Row],
+    group: [usize; MAX_FEATURES],
+    length: usize,
+    frame: Frame,
+    residues: Minors,
+    integers: Minors,
+    /// Number of rows for which exact minors are known.
+    exact: usize,
+}
+
+impl<'a> Span<'a> {
+    fn of(family: Family, rows: &'a [Row], group: &[usize]) -> Self {
+        let mut span = Self {
+            family,
+            rows,
+            group: [0; MAX_FEATURES],
+            length: 0,
+            frame: Frame::new(family, &Row::default()),
+            residues: [0; 1 << MAX_FEATURES],
+            integers: [0; 1 << MAX_FEATURES],
+            exact: 0,
+        };
+        for &i in group {
+            span.push(i);
+        }
+        span
+    }
+
+    fn group(&self) -> &[usize] {
+        &self.group[..self.length]
+    }
+
+    /// Add a row that is independent of the others.
+    fn push(&mut self, i: usize) {
+        let mut exact = self.exact == self.length;
+        if self.length == 0 {
+            self.frame = Frame::new(self.family, &self.rows[i]);
+            (self.residues[0], self.integers[0]) = (1, 1);
+        } else {
+            let (above, width) = (self.length - 1, self.family.features());
+            if let Ok(line) = self.frame.line::<Residues>(&self.rows[i]) {
+                let _ = expand::<Residues>(&mut self.residues, &line[..width], above);
+            }
+            exact &= self
+                .frame
+                .line::<Integers>(&self.rows[i])
+                .is_ok_and(|line| {
+                    expand::<Integers>(&mut self.integers, &line[..width], above).is_ok()
+                });
+        }
+        self.group[self.length] = i;
+        self.length += 1;
+        self.exact += usize::from(exact);
+    }
+
+    /// Keep only the first rows.
+    fn truncate(&mut self, length: usize) {
+        self.length = length;
+        self.exact = self.exact.min(length);
+    }
+
+    /// Whether every minor of the rows and row i vanishes in the first
+    /// `width` columns. With the target last, p columns include it.
+    fn vanish<R: Ring>(&self, minors: &Minors, line: &[i128; MAX_FEATURES], width: usize) -> bool {
+        selections(self.length, width).all(|columns| minor::<R>(minors, line, columns) == Ok(0))
+    }
+
+    /// The same statement about integers. An overflow does not prove it.
+    fn vanish_exactly(&self, i: usize, width: usize) -> bool {
+        self.exact == self.length
+            && self
+                .frame
+                .equation::<Integers>(&self.rows[i])
+                .is_ok_and(|line| {
+                    let vanish = |line| self.vanish::<Integers>(&self.integers, line, width);
+                    vanish(&line) || {
+                        let mut line = line;
+                        Integers::primitive(&mut line);
+                        vanish(&line)
+                    }
+                })
+    }
+
+    /// Outputs of the rows with the same single input.
+    fn repeated(&self, i: usize) -> impl Iterator<Item = i128> + '_ {
+        let same = move |&&g: &&usize| self.rows[g].inputs[0] == self.rows[i].inputs[0];
+        self.group()
+            .iter()
+            .filter(same)
+            .map(|&g| self.rows[g].output)
+    }
+
+    /// Whether row i is independent of the rows. A nonzero residue proves it.
+    /// A zero residue only skips the row. Distinct single inputs always give
+    /// independent Vandermonde rows.
+    fn independent(&self, i: usize) -> bool {
+        if self.length == 0 || self.family.inputs() == 1 {
+            return self.repeated(i).next().is_none();
+        }
+        self.frame
+            .equation::<Residues>(&self.rows[i])
+            .is_ok_and(|line| {
+                !self.vanish::<Residues>(&self.residues, &line, self.family.features() - 1)
+            })
+    }
+
+    /// Whether no law satisfies the rows together with row i: its features
+    /// depend on theirs exactly and its target does not.
+    fn contradicts(&self, i: usize) -> bool {
+        if self.length == 0 || self.family.inputs() == 1 {
+            return self.repeated(i).any(|output| output != self.rows[i].output);
+        }
+        let target = self.family.features() - 1;
+        self.frame
+            .equation::<Residues>(&self.rows[i])
+            .is_ok_and(|line| {
+                let vanish = |width| self.vanish::<Residues>(&self.residues, &line, width);
+                vanish(target) && !vanish(target + 1)
+            })
+            && self.vanish_exactly(i, target)
+    }
+
+    /// Whether every law that satisfies the rows also satisfies row i.
+    fn implies(&self, i: usize) -> bool {
+        if self.length == 0 || self.family.inputs() == 1 {
+            return self.repeated(i).any(|output| output == self.rows[i].output);
+        }
+        self.vanish_exactly(i, self.family.features())
+    }
+
+    /// Restart an exact learner whenever a member contradicts it. The rows of
+    /// each restart are disjoint, and no law through the group satisfies them
+    /// all, so each such law has at least this many exceptions among the
+    /// members. Counting stops above the limit.
+    fn contradictions(mut self, members: impl Iterator<Item = usize>, limit: usize) -> usize {
+        let base = self.length;
+        let mut law: Option<Law> = None;
+        let mut count = 0;
+        for i in members {
+            let contradicted = match law {
+                Some(law) => law.agrees::<Residues>(&self.rows[i]) == Ok(false),
+                None if self.independent(i) => {
+                    self.push(i);
+                    if self.length == self.family.features() {
+                        law = self
+                            .family
+                            .through::<Residues>(self.rows, self.group())
+                            .unwrap_or(None);
+                        if law.is_none() {
+                            self.truncate(base);
+                        }
+                    }
+                    false
+                }
+                None => self.contradicts(i),
+            };
+            if contradicted {
+                count += 1;
+                if count > limit {
+                    break;
+                }
+                law = None;
+                self.truncate(base);
+            }
+        }
+        count
+    }
+
+    /// Greedy disjoint sets of members that extend the group to `size`
+    /// independent rows, in the order of the members.
+    fn packed(mut self, size: usize, members: impl Iterator<Item = usize>) -> usize {
+        let base = self.length;
+        let mut count = 0;
+        for i in members {
+            if self.independent(i) {
+                self.push(i);
+                if self.length == size {
+                    count += 1;
+                    self.truncate(base);
+                }
+            }
+        }
+        count
+    }
+
+    /// Extend the group to `size` independent rows on which many of the free
+    /// rows depend. The first number counts disjoint such extensions among a
+    /// sample of free rows. Samples only decide the order of the work.
+    fn crowded(&self, size: usize, free: &[u32]) -> (usize, Self) {
+        let mut best = (0, *self);
+        for sample in 0..FLAT_SAMPLES {
+            let mut flat = *self;
+            let start = sample * free.len() / FLAT_SAMPLES;
+            for &i in free[start..].iter().take(FLAT_WITNESSES) {
+                if flat.length < size && flat.independent(i as usize) {
+                    flat.push(i as usize);
+                }
+            }
+            if flat.length == size {
+                let witnesses = free.iter().step_by(free.len().div_ceil(FLAT_WITNESSES));
+                let members = witnesses.map(|&i| i as usize);
+                let complete = size == self.family.features();
+                let count =
+                    self.packed(size, members.filter(|&i| complete || !flat.independent(i)));
+                if count > best.0 {
+                    best = (count, flat);
+                }
+                if complete {
+                    break;
+                }
+            }
+        }
+        best
     }
 }
 
@@ -538,26 +709,6 @@ impl Law {
             next: 0,
         }
     }
-
-    /// Whether agreeing rows contain at least `needed` distinct inputs.
-    fn supported(&self, rows: &[Row], needed: usize) -> Result<bool, Refusal> {
-        let used = self.frame.family.inputs();
-        let mut seen = [[0; MAX_INPUTS]; MAX_FEATURES + 1];
-        let mut count = 0;
-        for row in rows {
-            let known = seen[..count]
-                .iter()
-                .any(|s| s[..used] == row.inputs[..used]);
-            if !known && self.matches(row)? {
-                seen[count] = row.inputs;
-                count += 1;
-                if count == needed {
-                    return Ok(true);
-                }
-            }
-        }
-        Ok(false)
-    }
 }
 
 pub struct Exceptions<'a> {
@@ -626,7 +777,7 @@ pub fn certify(law: &Law, rows: &[Row], scratch: &mut [u32]) -> Result<Certifica
     let mut exception_bound = exceptions;
     if shared_bound + exceptions >= agreement {
         let outside = spread(rows.len()).filter(|&i| !member(i));
-        exception_bound -= family.contradictions(rows, outside, exceptions);
+        exception_bound -= Span::of(family, rows, &[]).contradictions(outside, exceptions);
         if let Some(stored) = stored.get(..exceptions) {
             exception_bound = exception_bound.min(family.within(rows, stored));
         }
@@ -637,13 +788,16 @@ pub fn certify(law: &Law, rows: &[Row], scratch: &mut [u32]) -> Result<Certifica
         shared_bound,
         exception_bound,
         rival_bound: shared_bound + exception_bound,
-        supported: law.supported(rows, family.features() + 1)?,
+        supported: supported(rows, family.inputs(), family.features() + 1, |row| {
+            law.matches(row)
+        })?,
     })
 }
 
+/// `L` is the kind of law: [`Law`] here, or [`crate::rounded::Law`].
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct Fit {
-    pub law: Law,
+pub struct Fit<L = Law> {
+    pub law: L,
     pub agreement: usize,
     pub exceptions: usize,
     /// Proven upper bound on the agreement of every other law in the family.
@@ -655,25 +809,25 @@ pub struct Fit {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Outcome {
+pub enum Outcome<L = Law> {
     /// The only law in the family with the largest agreement.
-    Unique(Fit),
+    Unique(Fit<L>),
     /// Two laws agree with equally many rows, so neither is the unique best.
     /// `maximal` states whether a better law is proven impossible.
     Ambiguous {
-        first: Law,
-        second: Law,
+        first: L,
+        second: L,
         agreement: usize,
         maximal: bool,
     },
     /// A law within the budget whose uniqueness is not proven.
     Withheld {
-        law: Law,
+        law: L,
         agreement: usize,
         rival_bound: usize,
     },
     /// The unique best law, but its agreeing inputs only determine it.
-    Unsupported { law: Law, agreement: usize },
+    Unsupported { law: L, agreement: usize },
     /// Proven: every law in the family has more exceptions than the budget.
     NoLaw,
     /// Nothing was found, and absence is not proven.
@@ -697,14 +851,16 @@ pub struct Evidence {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct Inference {
-    pub outcome: Outcome,
+pub struct Inference<L = Law> {
+    pub outcome: Outcome<L>,
     pub evidence: Evidence,
 }
 
 /// Acquire the law with the fewest exceptions, at most `budget`, and decide
 /// whether it is unique. Row order affects work and completeness, never the
-/// soundness of an outcome. `scratch` is used as in [`certify`].
+/// soundness of an outcome. `scratch` is used as in [`certify`], and with one
+/// entry per row also to decide tables where many rows share an input value.
+/// A shorter slice stays sound and leaves more answers undecided.
 pub fn infer(
     family: Family,
     rows: &[Row],
@@ -728,7 +884,7 @@ pub fn infer(
         evidence: Evidence {
             rows: rows.len(),
             budget,
-            contradictions: family.contradictions(rows, spread(rows.len()), budget),
+            contradictions: Span::of(family, rows, &[]).contradictions(spread(rows.len()), budget),
             ..Evidence::default()
         },
     };
@@ -744,10 +900,18 @@ pub fn infer(
             break;
         }
     }
-    let evidence = search.evidence;
-    if evidence.blocks == 0 {
+    if search.evidence.blocks == 0 {
         return Err(Refusal::Unidentifiable);
     }
+    if !search.exhausted() && scratch.len() >= rows.len() && !search.certified(scratch)? {
+        let free = &mut scratch[..rows.len()];
+        for (slot, i) in free.iter_mut().zip(spread(rows.len())) {
+            *slot = i as u32;
+        }
+        let coverage = search.extend(&Span::of(family, rows, &[]), free, 0);
+        search.evidence.coverage = search.evidence.coverage.max(coverage);
+    }
+    let evidence = search.evidence;
     let exhaustive = search.exhausted();
     let outcome = match search.best {
         None if exhaustive => Outcome::NoLaw,
@@ -851,6 +1015,149 @@ impl Search<'_> {
         }
     }
 
+    /// Whether the algebraic bound already settles the best law.
+    fn certified(&self, scratch: &mut [u32]) -> Result<bool, Refusal> {
+        match self.best {
+            Some((law, _)) if self.rival.is_none() => {
+                Ok(certify(&law, self.rows, scratch)?.unique())
+            }
+            _ => Ok(false),
+        }
+    }
+
+    /// Examine laws that satisfy an independent group. Any other law through
+    /// the group has at least the returned number of exceptions. `fixed` rows
+    /// contradict the group itself and `free` holds the rows independent of
+    /// it. Where nearly all rows share an input value, few groups determine a
+    /// law, but many smaller blocks fix all laws on the shared rows at once.
+    fn extend(&mut self, group: &Span, free: &mut [u32], fixed: usize) -> usize {
+        let p = self.family.features();
+        let members = free.iter().map(|&i| i as usize);
+        let mut bound = fixed + group.contradictions(members, self.limit() - fixed);
+        // Whole groups were already tried without a common part.
+        let sizes = group.length + 1..p + usize::from(group.length > 0);
+        let mut plans = [(0, *group); MAX_FEATURES];
+        for (plan, size) in plans.iter_mut().zip(sizes) {
+            *plan = group.crowded(size, free);
+        }
+        plans.sort_unstable_by_key(|(count, _)| core::cmp::Reverse(*count));
+        for (count, flat) in plans {
+            if count == 0 || bound > self.limit() {
+                break;
+            }
+            bound = bound.max(self.cut(group, &flat, free, fixed));
+        }
+        bound
+    }
+
+    /// Cut free rows into disjoint blocks that extend the group to as many
+    /// independent rows as the flat has. A law through the group satisfies a
+    /// whole block, and is then bounded by that block, or contradicts a row in
+    /// every block.
+    fn cut(&mut self, group: &Span, flat: &Span, free: &mut [u32], fixed: usize) -> usize {
+        let size = flat.length;
+        let complete = size == self.family.features();
+        let mut block = *group;
+        // Blocks whose laws were extended further, and the least bound.
+        let mut known: [Option<Span>; MAX_FLATS] = [None; MAX_FLATS];
+        let (mut least, mut resolved, mut separated) = (usize::MAX, 0, false);
+        for i in spread(self.rows.len()) {
+            if fixed + resolved > self.limit() || least <= self.limit() {
+                break;
+            }
+            if !block.independent(i) || !complete && flat.independent(i) {
+                continue;
+            }
+            block.push(i);
+            if block.length < size {
+                continue;
+            }
+            let full = block;
+            block.truncate(group.length);
+            let added = &full.group()[group.length..];
+            if complete {
+                resolved += usize::from(self.examine_free(full.group(), free, fixed));
+                let rows = self.rows;
+                let holds =
+                    |&i: &usize| self.best.map(|(law, _)| law.matches(&rows[i])) == Some(Ok(true));
+                if let Some((law, _)) = self
+                    .best
+                    .filter(|_| !separated && full.group().iter().all(holds))
+                {
+                    // The law satisfies the group. Any other law through the
+                    // group fails in each of these sets.
+                    separated = true;
+                    let agrees = |i: &usize| law.matches(&rows[*i]) == Ok(true);
+                    let members = free.iter().map(|&i| i as usize).filter(agrees);
+                    let apart = fixed + group.packed(size, members);
+                    if apart > self.limit() {
+                        return apart;
+                    }
+                }
+                continue;
+            }
+            if known
+                .iter()
+                .flatten()
+                .any(|k| added.iter().all(|&i| k.implies(i)))
+            {
+                resolved += 1;
+                continue;
+            }
+            let mut exceptions = fixed;
+            for &i in free.iter() {
+                self.evidence.row_checks += 1;
+                exceptions += usize::from(full.contradicts(i as usize));
+                if exceptions > self.limit() {
+                    break;
+                }
+            }
+            if exceptions <= self.limit() {
+                let Some(slot) = known.iter_mut().find(|slot| slot.is_none()) else {
+                    break;
+                };
+                *slot = Some(full);
+                let members = free
+                    .iter()
+                    .map(|&i| i as usize)
+                    .filter(|&i| full.implies(i));
+                let apart = fixed + group.packed(size, members);
+                let mut count = 0;
+                for k in 0..free.len() {
+                    if full.independent(free[k] as usize) {
+                        free.swap(count, k);
+                        count += 1;
+                    }
+                }
+                exceptions = self.extend(&full, &mut free[..count], exceptions);
+                if apart > self.limit() {
+                    return exceptions.min(apart);
+                }
+            }
+            least = least.min(exceptions);
+            resolved += 1;
+        }
+        least.min(fixed + resolved)
+    }
+
+    /// Examine the law through a determining group that contains a common
+    /// part with `fixed` exceptions. Free rows alone reject most laws.
+    fn examine_free(&mut self, group: &[usize], free: &[u32], fixed: usize) -> bool {
+        let limit = self.limit();
+        if let Ok(Some(law)) = self.family.through::<Residues>(self.rows, group) {
+            let mut exceptions = fixed;
+            for &i in free {
+                self.evidence.row_checks += 1;
+                let agrees = law.agrees::<Residues>(&self.rows[i as usize]);
+                exceptions += usize::from(agrees == Ok(false));
+                if exceptions > limit {
+                    return true;
+                }
+            }
+        }
+        self.examine(group)
+    }
+
     /// Examine the law through a determining group. False means that exact
     /// arithmetic could not decide whether it is within the limit.
     fn examine(&mut self, group: &[usize]) -> bool {
@@ -883,7 +1190,7 @@ impl Search<'_> {
         let law = match family.through::<Integers>(rows, group) {
             Ok(Some(law)) => law.reduced(),
             Ok(None) => Err(Refusal::Unidentifiable),
-            Err(refusal) => Err(refusal),
+            Err(_) => family.lifted(rows, group),
         };
         match law.and_then(|law| Ok((law, count(&|row| law.matches(row))?))) {
             Ok((_, None)) => true,
@@ -916,10 +1223,34 @@ pub fn interpolate(family: Family, rows: &[Row], group: &[usize]) -> Result<Opti
     }
 }
 
+/// Whether agreeing rows contain at least `needed` distinct inputs.
+pub(crate) fn supported(
+    rows: &[Row],
+    used: usize,
+    needed: usize,
+    agrees: impl Fn(&Row) -> Result<bool, Refusal>,
+) -> Result<bool, Refusal> {
+    let mut seen = [[0; MAX_INPUTS]; MAX_FEATURES + 1];
+    let mut count = 0;
+    for row in rows {
+        let known = seen[..count]
+            .iter()
+            .any(|s| s[..used] == row.inputs[..used]);
+        if !known && agrees(row)? {
+            seen[count] = row.inputs;
+            count += 1;
+            if count == needed {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
 /// Every index below n once, in steps close to the golden section of n.
 /// Tables are often sorted or repeat a value for long runs. Consecutive steps
 /// land far apart, so blocks waste fewer rows and wrong laws fail earlier.
-fn spread(n: usize) -> impl Iterator<Item = usize> {
+pub(crate) fn spread(n: usize) -> impl Iterator<Item = usize> {
     let mut step = (n as u64 * 618_033_989 / 1_000_000_000).max(1);
     while gcd(step.into(), n as u128) > 1 {
         step -= 1;
@@ -984,26 +1315,65 @@ fn selections(size: usize, width: usize) -> impl Iterator<Item = usize> {
     (1usize..1 << width).filter(move |columns| columns.count_ones() as usize == size)
 }
 
-/// Extend the minors of the lines above by one line, expanding along it. This
-/// needs no division, so the same steps are valid in both rings.
+/// The minor of the lines above and one further line in the given columns,
+/// expanded along the further line. It needs no division, so the same steps
+/// are valid in both rings.
+fn minor<R: Ring>(minors: &Minors, line: &[i128], columns: usize) -> Result<i128, Refusal> {
+    let mut sum = 0;
+    for j in (0..line.len()).filter(|j| columns >> j & 1 == 1) {
+        let term = R::mul(line[j], minors[columns & !(1 << j)])?;
+        let later = (columns >> (j + 1)).count_ones();
+        sum = if later % 2 == 0 {
+            R::add(sum, term)?
+        } else {
+            R::sub(sum, term)?
+        };
+    }
+    Ok(sum)
+}
+
+/// Extend the minors of the lines above by one line.
 fn expand<R: Ring>(minors: &mut Minors, line: &[i128], above: usize) -> Result<(), Refusal> {
     for columns in selections(above + 1, line.len()) {
-        let mut sum = 0;
-        for j in (0..line.len()).filter(|j| columns >> j & 1 == 1) {
-            let term = R::mul(line[j], minors[columns & !(1 << j)])?;
-            let later = (columns >> (j + 1)).count_ones();
-            sum = if later % 2 == 0 {
-                R::add(sum, term)?
-            } else {
-                R::sub(sum, term)?
-            };
-        }
-        minors[columns] = sum;
+        minors[columns] = minor::<R>(minors, line, columns)?;
     }
     Ok(())
 }
 
-fn gcd(mut a: u128, mut b: u128) -> u128 {
+/// Inverse of an odd number modulo 2^128. Each step doubles the correct bits.
+fn inverse(odd: u128) -> u128 {
+    let mut x = odd;
+    for _ in 0..6 {
+        x = x.wrapping_mul(2u128.wrapping_sub(odd.wrapping_mul(x)));
+    }
+    x
+}
+
+/// Integers a and b > 0 with a = b * residue modulo 2^(128-t). If some exist
+/// that do not exceed 2^((127-t)/2), the exponent rounded down, the quotient is
+/// theirs. It comes from the remainders of Euclid's algorithm.
+fn small_fraction(residue: u128, t: u32) -> (i128, i128) {
+    let last = u128::MAX >> t;
+    let small = 1 << ((127 - t) / 2);
+    let residue = residue & last;
+    if residue <= small {
+        return (residue as i128, 1);
+    }
+    let (mut high, mut low) = (residue, last % residue + 1);
+    let (mut before, mut factor) = (1, -((last / residue) as i128));
+    while low > small {
+        let quotient = (high / low) as i128;
+        (high, low) = (low, high % low);
+        (before, factor) = (factor, before - quotient * factor);
+    }
+    if factor < 0 {
+        (-(low as i128), -factor)
+    } else {
+        (low as i128, factor)
+    }
+}
+
+pub(crate) fn gcd(mut a: u128, mut b: u128) -> u128 {
     while b != 0 {
         (a, b) = (b, a % b);
     }

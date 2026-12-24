@@ -45,7 +45,7 @@ fn main() {
 | `family` | `Polynomial { degree }` up to degree 2 in one input, or `Affine { inputs }` for a weighted sum of one to three inputs plus a constant |
 | `rows` | All rows at once, as integers. Convert decimals to whole units first, for example dollars to cents, and do not round |
 | `budget` | The largest number of rows that may disagree |
-| `scratch` | Optional space, one `u32` per row. It helps only with one input whose values are not strictly increasing or decreasing. An empty slice never makes an answer wrong, but `rival_bound` can be weaker |
+| `scratch` | Optional space, one `u32` per row. With it the module can decide many tables in which most rows share an input value, and `rival_bound` can be stronger. An empty slice never makes an answer wrong, but it can leave one undecided |
 
 Every outcome states what is proven about these rows and this family.
 
@@ -66,7 +66,7 @@ To check a rule you already know, build it with `Law::given` and pass it to `cer
 
 - **Rounded values are not handled yet.** Work on them is in progress in [issue #44](https://github.com/yochaiak/soul-engine/issues/44). If a column holds a percentage or a tax rounded to cents, the exact law fails on most rows. The usual answer is `NoLaw`, which is correct but not useful.
 - **A row that disagrees is not necessarily an error.** The output can be wrong, an input can be wrong, or the rule may not apply to that row. The module cannot tell these apart.
-- **It can give up.** `Withheld` and `Incomplete` are normal results, most often when nearly all rows share one input value or when numbers exceed 128 bits. A larger budget gives up more often and takes longer.
+- **It can give up.** `Withheld` and `Incomplete` are normal results, most often when nearly all rows share the same few input values. Always pass scratch space if you can. A larger budget gives up more often and takes longer.
 - **The proof covers only the rows supplied.** It does not promise that the next row follows the law.
 - **A proof is not a significance test.** If you try many combinations of columns, some unique best law can be accidental. Compare `agreement` with `rival_bound`: a difference of a few rows is weak evidence.
 - **You choose the family and the columns.** Products of columns, more than three inputs and laws that differ between groups of rows are outside.
@@ -99,13 +99,21 @@ Suppose a law of this family generated the rows and fewer than `n - rival_bound`
 
 **4. Proving absence quickly.** If `c` disjoint sets of rows each satisfy no common law, every law has at least `c` exceptions, one in each set. An exact learner that restarts whenever a row contradicts it finds such sets in one pass.
 
-**5. Large numbers.** Whether a law through given rows agrees with another row depends on one integer being zero. That integer is computed from the row values by additions, subtractions and multiplications. If it is not zero modulo 2¹²⁸, it is not zero, whatever its true size. Disagreement can therefore be proven with wrapping arithmetic. Agreement is accepted only from checked 128-bit integers. A law that cannot be checked counts as undecided and never as absent.
+**5. Large numbers.** Whether a law through given rows agrees with another row depends on one integer being zero. That integer is computed from the row values by additions, subtractions and multiplications. If it is not zero modulo 2¹²⁸, it is not zero, whatever its true size. Disagreement can therefore be proven with wrapping arithmetic. Agreement is accepted only from checked 128-bit integers. A law that cannot be checked counts as undecided and never as absent. A law with small coefficients can pass through rows whose determinants are too large. Its coefficients are then recovered from their values modulo 2¹²⁸ and accepted only if checked integers confirm every row of the group.
+
+**6. When most rows share an input.** Few determining groups exist then, but smaller groups already fix much. Let `G` be a set of rows with independent features. It contradicts a row if no law through `G` agrees with that row although its features depend on those of `G`. Let `G` contradict `f` rows, and let `B1, .., Br` be disjoint sets of further rows that each extend `G` to `s` independent rows. A law through `G` either satisfies one of these sets completely, and is then bounded by the laws through `G` and that set, or it has at least `f + r` exceptions.
+
+*Proof.* If it satisfies no set completely, it fails a row in each of the `r` disjoint sets and all `f` contradicted rows, which are in none of the sets. ∎
+
+Starting with an empty `G` and growing it step by step covers all laws. This stage needs the scratch space and runs only if the first sweep did not decide.
 
 The implementation is tested against an exhaustive search on small cases. It is not formally verified.
 
 ## What was measured
 
 **Data.** 144 public tables that were not made for this test: 69 of the most viewed numeric tables in a public open-data catalog, 62 more whose column descriptions state a sum or a difference, 10 genome annotation tables and 3 others. The rules for choosing tables, the methods and the measures were fixed before any of these tables was scored. The first 10,000 rows of each table were used.
+
+**Version.** These figures are from the module as released in 0.4.0, without point 6 and the recovery of large numbers in point 5. What both changed is stated under "Where it fell short".
 
 **Task.** Each case is one target column with a choice of inputs. At most one row in eight may disagree. There were 674,337 cases.
 
@@ -132,7 +140,9 @@ The column descriptions stated 111 rules. The module found 96 of them exactly as
 
 None of them can prove its answer, and none found a better law in these cases. Most laws that RANSAC missed are weakly supported: 326 of 363 beat their closest rival by fewer than ten rows. Times come from a busy Apple M4 Pro, so compare them with each other and not with another machine. The least-squares methods ran on fewer cases.
 
-**Where it fell short.** It gave up in 54 cases where another method had an answer. In 11,672 cases it named a law without a proof, 9,412 of them constants. The budget matters:
+**Where it fell short.** The module of 0.4.0 gave up in 54 cases where another method had an answer. In 11,672 cases it named a law without a proof, 9,412 of them constants. With both additions all 54 are decided and only 110 laws without a proof remain, for about 1.5 times the computing time. On 129 tables that were not used to build that stage, `Withheld` and `Incomplete` together fell from 13,874 to 895 of 510,714 cases, and no earlier proof changed.
+
+The budget matters. These figures are again from 0.4.0:
 
 | Rows that may disagree | Relations | `Incomplete` | Time in the module |
 | --- | ---: | ---: | ---: |
@@ -143,6 +153,8 @@ None of them can prove its answer, and none found a better law in these cases. M
 **Later rows.** Relations found in the first 10,000 rows were tested on up to 10,000 later ones. Those without exceptions failed on 1.3% of the later rows, and those with exceptions on 5.6%.
 
 **Checks.** A separate program recomputed 691,813 small decisions by trying every subset of rows. Another recomputed 4,825 laws and their exceptions from the original files. Neither found a disagreement.
+
+The stage of point 6 was compared with an exhaustive search on 105,000 further small tables in which most rows share inputs, each with every budget below `n - p`. On the 129 real tables, a second method written in another language confirmed all 13,639 answers that are newly proven. An early version of this stage had an error that could report a false `Unique`. The exhaustive search found it before anything was published.
 
 The table list and the scoring programs are not public yet, so these figures cannot be repeated from this repository alone. The tables come mostly from U.S. agencies, and 62 were chosen only because their descriptions state a rule. How often laws appear in them says nothing about tables in general.
 

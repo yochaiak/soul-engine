@@ -2,6 +2,8 @@
 
 `CHECKS.json` in the releases 0.3.1 to 0.5.0 names the source commit by an earlier number of the same contents. The release tags lead to the present commits.
 
+The run links in `CHECKS.json` of 0.2.0 to 0.5.0 belong to an earlier copy of this repository. The same files were checked again on 24 December 2026, and the release notes link to those runs.
+
 ## Verify the 0.5.0 source and Wasm
 
 Download all six assets from the [official 0.5.0 release](https://github.com/yochaiak/soul-engine/releases/tag/v0.5.0) into an empty directory. The same public downloads are available without signing in.

@@ -8,7 +8,7 @@
 
 **0.4.0** adds exact laws with exceptions. A law can be reported although a few rows break it, with the rows that disagree and a proof that no other law fits as well, or a plain statement that this could not be proven. [Guide and limits](docs/EXCEPTIONS.md) · [Install and run offline](docs/QUICKSTART.md)
 
-**Planned for 0.5.0:** the exact law behind rounded percentages, rates and averages, with the rows that disagree and a proof about every other law on the chosen step. It is on this branch and not in a release yet. [Guide and limits](docs/ROUNDING.md)
+**0.5.0 candidate** finds the exact law behind rounded percentages, rates and averages. It names the rows that disagree and proves whether other weights on the chosen step fit as well, or says that it could not. In a confirming run on 61 new public tables it proved 96 of 149 rules that publishers state for their own columns. RANSAC finds the same weights and cannot prove them. [Guide and limits](docs/ROUNDING.md) · [Study](docs/ROUNDING-STUDY.md) · [Candidate notes](docs/0.5.0-candidate.md) · [Changelog](CHANGELOG.md)
 
 **0.3.2** improves the scoped Rust and JavaScript/WebAssembly host examples. The hosts can recover an approved staged generation and reproduce the same verified batch preview. The release retains the SULK v1 envelope and the legacy four-byte interaction profile. [Install and run offline](docs/QUICKSTART.md) · [Scoped transfer](core/AUTHORIZED-TRANSFER.md)
 

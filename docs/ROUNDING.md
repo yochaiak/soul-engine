@@ -1,10 +1,10 @@
 # Exact laws behind rounded values
 
-A published percentage, rate or average is usually an exact value after rounding, so an exact law fails on almost every row. The `rounded` module makes the rounding part of the statement. It finds the law whose rounded results are the published ones, names the rows that disagree and proves whether another law could fit as well. When it cannot prove that, it says so. The module is planned for 0.5.0 and is not in a release yet.
+A published percentage, rate or average is usually an exact value after rounding, so an exact law fails on almost every row. The `rounded` module makes the rounding part of the statement. It finds the law whose rounded results are the published ones, names the rows that disagree and proves whether another law could fit as well. When it cannot prove that, it says so. New in 0.5.0.
 
-**It adds proof, not discovery.** In a study of 217 rules that publishers state for their own columns, RANSAC with the same tolerance found the same weights for every rule that the module acquired. It cannot show that no other weights fit.
+**It adds proof, not discovery.** In two runs on public tables the module found and proved 262 of 366 rules that publishers state for their own columns. RANSAC with the same tolerance found the same weights for every one of them. It cannot show that no other weights fit.
 
-[Run it](#run-it) · [Use it](#use-it) · [Limits](#limits) · [Proofs](#why-the-answers-hold) · [Measurements](#what-was-measured)
+[Run it](#run-it) · [Use it](#use-it) · [Limits](#limits) · [Proofs](#why-the-answers-hold) · [Measurements](#what-was-measured) · [Study](ROUNDING-STUDY.md)
 
 ## Run it
 
@@ -76,7 +76,7 @@ To check a rule you already know, build a `rounded::Law` and call `exceptions`. 
 
 - **A row that disagrees is not necessarily an error.** The output can be wrong, an input can be wrong, the value can be rounded twice or capped, or the rule may not apply to that row.
 - **The rounding rule must be right.** A wrong one creates exceptions or hides the law, and the module cannot tell which rule was used.
-- **Every row needs the same precision.** Tables that show more digits in some rows than in others were the most common obstacle in the study. With `Nearest`, a divisor and no constant there is a way out: pass the output of such a row in its own unit and multiply its divisor by ten for every missing digit. A share of 1/7 that was published as 14% among tenths of a percent becomes the output 14 with the divisor 70.
+- **Every row needs the same precision.** Tables that show more digits in some rows than in others were the most common obstacle in the data of both runs. With `Nearest`, a divisor and no constant there is a way out: pass the output of such a row in its own unit and multiply its divisor by ten for every missing digit. A share of 1/7 that was published as 14% among tenths of a percent becomes the output 14 with the divisor 70.
 - **`Everywhere` is generous for short numbers.** A rounded 1 stands for anything from 0.5 to 1.5. With such inputs a law can hold on every row and mean nothing.
 - **A proof is not a significance test.** If you try many combinations of columns, some unique best law can be accidental. Compare its exceptions with those you get after shuffling the output, and read what it says.
 - **With two or more unknowns it can give up.** `Withheld` and `Incomplete` are normal results.
@@ -101,32 +101,27 @@ The implementation is compared with exhaustive searches on small cases. It is no
 
 ## What was measured
 
-**Data.** 130 public tables that were not used before, 92 of them because their descriptions or column names state a quotient, a product, a rounded difference or a mean. They state 217 rules. The tables, the methods and the measures were fixed before any value was seen. The first 10,000 rows of each table were used, and one row in eight may disagree.
+Two runs used 191 public tables that were new to the project. Tables, methods and conditions were fixed before any value was seen. [The full report](ROUNDING-STUDY.md) has every condition, the reasons for each miss and the limits.
 
-**One condition set in advance was not met.** The program that ran the study departed from its own written rule for choosing the step when nearly all rows of a column are zero. Independent rechecks found it. No proof of the module was wrong, but some rules were missed. The figures below are those of the original run. With the written rule, 170 rules are found instead of 166.
+| | First run | Second run |
+| --- | ---: | ---: |
+| Rules that publishers state for their own columns | 217 | 149 |
+| **Found with the stated weights and proven** | 166 | 96 |
+| Of these, rules that some rows break | 40 | 34 |
+| Rows on which these laws hold without rounding | 13.5% | 20.0% |
+| Shuffled answers that count | 0 of 636 | 0 of 390 |
+| Answers on which an independent recheck disagrees | **19** | 0 |
+| Same weights found by RANSAC | 166 of 166 | 96 of 96 |
 
-| Result for 217 stated rules | Rules |
-| --- | ---: |
-| Found with the stated weights and proven unique, no exceptions | 126 |
-| The same, with exceptions | 40 |
-| The stated rule itself breaks more than one row in eight | 36 |
-| Right weights, too few rows to say more than chance | 5 |
-| Missed because of the program error, or not identifiable | 5 |
-| Could not be tested | 5 |
+**The first run missed its own condition that no recheck disagrees.** The program that ran the study departed from its written rule for choosing the step when nearly all rows of a column are zero. No proof of the module was wrong, but four rules were missed. The second run repeated the test with the corrected program on new tables, once. Every condition held.
 
-Without rounding, the 166 laws would hold on only 13.5% of the rows. With shuffled outputs, none of 636 answers had enough support to count.
+**What was not found.** 51 and 53 rules. Most often the precision changes from row to row, the values are computed in another way than the description says, or the table has too few rows. Texas and New York City cut digits off in some tables, which looks like many exceptions until the rounding rule is changed.
 
-**Exceptions have many causes.** In one table of Texas hotel taxes, 29 of 30 exceptions disappear if the share is rounded to four decimals first and then to two. CDC vaccination shares stop at 95%. In a hospital table all 1,718 exceptions came from treating weekly averages as exact counts.
+**Exceptions have many causes.** Two are proven errors in their sources: the population of Albion above, and 7,222 births in a [Canadian county](https://data.novascotia.ca/d/r794-fttm) that should be 722. Others come from rounding twice, from caps, or from inputs that were rounded themselves.
 
-**Other methods with the same tolerance.** RANSAC and a weighted median both found the same weights for all 166 rules. Including the search for short decimal weights, RANSAC took 15.4 ms per rule and the median 3.5 ms. The module took 1.7 ms for a quotient, 4.5 ms for a sum and 7.3 ms for a percent change.
+**Scanning all columns proves meaningless laws too.** Among 126 sets of columns that no description states, 62 look accidental or trivial to a reader, although each law is proven. With two unknowns, 1.7% of the questions stayed undecided in both runs.
 
-**Recomputing a known rule.** Someone who already knows the rule can simply recompute it. If the inputs are exact numbers, exact arithmetic with a tolerance of half a unit names the same rows as the module. Floating point, or a fixed rule for ties, adds 191 to 286 false alarms in 124 rules. If the inputs were rounded as well, recomputing flags 35,807 more rows in 42 rules.
-
-**Scanning all columns.** Among 480,271 questions with one unknown the module found 249 laws that hold only with rounding, and none in three shuffled runs. With two unknowns it found 55 more, and 1.7% of 489,024 questions stayed undecided. Together these laws use 187 sets of columns, of which 118 belong to stated rules. Of the other 69, 37 look accidental or trivial to a reader, although each is proven. For example, 18 divide by a column of zeros and ones.
-
-**Checks.** A separate program in another language recomputed 2,340,086 small decisions by comparing every law in a wide box. Others recounted the reported laws from the original files and rechecked every answer with one unknown. Apart from the error described above, there was no disagreement.
-
-The table list and the scoring programs are not public yet, so these figures cannot be repeated from this repository alone. The tables come mostly from U.S. agencies. How often such rules appear in them says nothing about tables in general.
+**Time.** A quotient took 1.7 and 1.2 ms on up to 10,000 rows, a percent change 7.3 and 3.4 ms. RANSAC took 15.4 and 11.5 ms per rule. All include a search over steps or for short weights, on a busy Apple M4 Pro.
 
 ## Sources
 

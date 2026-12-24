@@ -140,7 +140,7 @@ The column descriptions stated 111 rules. The module found 96 of them exactly as
 
 None of them can prove its answer, and none found a better law in these cases. Most laws that RANSAC missed are weakly supported: 326 of 363 beat their closest rival by fewer than ten rows. Times come from a busy Apple M4 Pro, so compare them with each other and not with another machine. The least-squares methods ran on fewer cases.
 
-**Where it fell short.** The module of 0.4.0 gave up in 54 cases where another method had an answer. In 11,672 cases it named a law without a proof, 9,412 of them constants. With both additions all 54 are decided and only 110 laws without a proof remain, for about 1.5 times the computing time. On 129 tables that were not used to build that stage, `Withheld` and `Incomplete` together fell from 13,874 to 895 of 510,714 cases, and no earlier proof changed.
+**Where it fell short.** The module of 0.4.0 gave up in 54 cases where another method had an answer. In 11,672 cases it named a law without a proof, 9,412 of them constants. With both additions all 54 are decided and only 110 laws without a proof remain, for about 1.5 times the computing time. On 129 tables that were not used to build that stage, `Withheld` and `Incomplete` together fell from 13,874 to 895 of 510,714 cases, and no earlier proof changed. On 56 tables of a [later run](ROUNDING-STUDY.md) they fell from 2,763 to 18 of 266,521, again without a changed proof and for 1.1 times the computing time.
 
 The budget matters. These figures are again from 0.4.0:
 

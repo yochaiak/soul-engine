@@ -14,9 +14,9 @@
 
 [Run a client](docs/QUICKSTART.md) · [Replay scoped host recovery](docs/QUICKSTART.md#verify-scoped-host-recovery) · [Explore the API](docs/API.md) · [Read the transfer mechanism](docs/TRANSFER.md) · [Work on a first task](CONTRIBUTING.md) · [Sponsor on GitHub](https://github.com/sponsors/yochaiak)
 
-Yochai Akoka created SOUL to investigate whether intelligence can emerge from mathematics alone. This portable library and **SOUL Research** form the first release. The later **SOULDEX** application consumes a pinned copy. Research and Engine welcome independent checks and contributions.
+Yochai Akoka created SOUL to investigate whether intelligence can emerge from mathematics alone. This portable library and **SOUL Research** formed the first release. **[SOULDEX](https://github.com/yochaiak/souldex-public)** is published separately. Its Desktop application contains its own pinned copy, derived from Engine 0.1.0. Research and Engine welcome independent checks and contributions.
 
-**SOUL Engine · Portable Rust inference by Yochai Akoka.** Use the official source archive and its [artifact verification instructions](RELEASE.md#verify-the-032-source-and-wasm). Similarly named registry packages are unrelated to this release. This Engine runs the four-byte profile and the scoped Rust exchange. In the separate Research kit, open `questions.html` to inspect archived Cycle 13 inquiry procedures. Their observation savings and higher total CPU are research results outside the portable API. Exact bilingual Word arithmetic in the later SOULDEX release is conventional application code.
+**SOUL Engine · Portable Rust inference by Yochai Akoka.** Use the official source archive and its [artifact verification instructions](RELEASE.md#verify-the-040-source-and-wasm). Similarly named registry packages are unrelated to this release. This Engine runs the four-byte profile and the scoped Rust exchange. In the separate Research kit, open `questions.html` to inspect archived Cycle 13 inquiry procedures. Their observation savings and higher total CPU are research results outside the portable API. Exact bilingual Word arithmetic in SOULDEX is conventional application code.
 
 ## A first result without a registry
 

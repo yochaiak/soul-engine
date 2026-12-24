@@ -13,7 +13,7 @@ The numerical code comes from the completed Cycle 10 record in the original comb
 | `core/Cargo.toml`, `core/Cargo.lock` | Replaced the nested workspace with one root workspace and local dependencies. The root lockfile covers the library, command and Wasm adapter. The package documentation was updated for this layout. |
 | SOULDEX `docs/SOUL-RUNTIME.md` lines 88–122 | The numerical proof below restates the bounded argument so the library can be understood independently of the application. |
 
-[Transfer acquisition and prediction](../core/src/transfer/mod.rs), the native line protocol, Wasm interface and new transfer checks are additions in this candidate. The study's [source and build record](COMPANION.md) identifies the inputs used for its native run. The [library tests](../core/tests/transfer_contract.rs) and [parity tests](../wasm/tests/parity.mjs) provide separate engineering checks.
+[Transfer acquisition and prediction](../core/src/transfer/mod.rs), the native line protocol, Wasm interface and new transfer checks were added for the first release, 0.1.0. The study's [source and build record](COMPANION.md) identifies the inputs used for its native run. The [library tests](../core/tests/transfer_contract.rs) and [parity tests](../wasm/tests/parity.mjs) provide separate engineering checks.
 
 ## WEAK contact law
 

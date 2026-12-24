@@ -47,7 +47,7 @@ The success line reports recovery and preview in both Rust and JavaScript direct
 
 ## Embed or extend
 
-Copy the release source into your project and adjust the [path dependency](../examples/embed/Cargo.toml). Generate local API pages with `cargo doc --workspace --no-deps --locked --offline` and open `target/doc/soul_runtime/index.html`. Connect each observation stream to its own Engine. Keep authorization, input parsing, timeouts and receipt storage in the host. Follow the [bounds and failure table](API.md), [Wasm contract](../contracts/wasm-1.md) and [0.3.2 compatibility rules](https://github.com/yochaiak/soul-engine/blob/v0.3.2/COMPATIBILITY.md) when changing adapters.
+Copy the release source into your project and adjust the [path dependency](../examples/embed/Cargo.toml). Generate local API pages with `cargo doc --workspace --no-deps --locked --offline` and open `target/doc/soul_runtime/index.html`. Connect each observation stream to its own Engine. Keep authorization, input parsing, timeouts and receipt storage in the host. Follow the [bounds and failure table](API.md), [Wasm contract](../contracts/wasm-1.md) and [0.4.0 compatibility rules](https://github.com/yochaiak/soul-engine/blob/v0.4.0/COMPATIBILITY.md) when changing adapters.
 
 ## After your first run
 

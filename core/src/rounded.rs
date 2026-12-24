@@ -294,7 +294,9 @@ impl Law {
         Ok(bounds.low <= 0 && bounds.high >= 0)
     }
 
-    /// Indices of disagreeing rows in order, evaluated one row at a time.
+    /// Indices of disagreeing rows in order, evaluated one row at a time. A row
+    /// whose products exceed 128 bits is an error instead of an index, even if
+    /// [`infer`] could count it.
     pub fn exceptions<'a>(
         &'a self,
         rows: &'a [Row],
@@ -474,8 +476,10 @@ struct Search<'a> {
 /// divisor is zero have no exact value and must be left out. Row order affects
 /// work and completeness, never the soundness of an outcome.
 ///
-/// With one unknown the answer is always decided, and two tied laws are the
-/// outermost ones: every tied law lies between them.
+/// With one unknown the answer is always decided unless a number exceeds 128
+/// bits. Two tied laws are then the outermost ones, and every tied law lies
+/// between them. The exception is [`Rounding::Everywhere`] with an input of
+/// zero: ties can have no end there, and all laws beyond the two tie as well.
 pub fn infer(
     family: Family,
     rows: &[Row],

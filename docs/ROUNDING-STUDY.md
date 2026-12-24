@@ -8,7 +8,7 @@ Do the rules that publishers state for their own percentages, rates and averages
 
 ## Both runs side by side
 
-The module received the form of a rule and its columns, and had to find the weights. A rule counts as found if the module proves exactly the stated weights to be the only best ones on their decimal step, and if shuffled outputs would break the rule far more often. At most one row in eight may disagree.
+The module received the form of a rule and its columns, and had to find the weights. A rule counts as found if the module proves exactly the stated weights to be the only best ones on their decimal step, and if shuffled outputs would break the rule far more often. A percentage may be stored as a fraction, so weight 1 also counts for a stated 100. This was fixed in advance and applies to 21 of the 166 and 15 of the 96 rules found. At most one row in eight may disagree.
 
 | | First run, as scored | First run, program corrected | **Second run** |
 | --- | ---: | ---: | ---: |

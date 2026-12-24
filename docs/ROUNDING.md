@@ -68,7 +68,7 @@ fn main() {
 
 `infer` also takes the rows, the largest number of rows that may disagree, and scratch space for two `i128` values per row. The outcomes are those of [exact laws with exceptions](EXCEPTIONS.md#use-it), and each statement is about the laws on the chosen step. With one unknown number the answer is always decided unless a number exceeds 128 bits.
 
-**Choosing the step.** Without a step there is almost never a unique answer, because many nearby weights round to the same values. A law that is the only best one on a step is also the only best one on every coarser step that contains it. Nothing follows for finer steps. So try the finest step that matters to you, and a coarser one if the answer is `Ambiguous`. A finer step can always fit more rows, so ask for a clear gain before you accept more decimals.
+**Choosing the step.** Without a step there is almost never a unique answer, because many nearby weights round to the same values. A law that is the only best one on a step is also the only best one on every whole multiple of that step that contains it. Nothing follows for other steps: 2/3 is coarser than 1/2 but allows weights that 1/2 does not. So try the finest step that matters to you, and a coarser one if the answer is `Ambiguous`. A finer step can always fit more rows, so ask for a clear gain before you accept more decimals.
 
 To check a rule you already know, build a `rounded::Law` and call `exceptions`. That needs no search and no scratch space.
 
@@ -93,7 +93,7 @@ To check a rule you already know, build a `rounded::Law` and call `exceptions`. 
 
 *Proof.* The law fails a row in each of the other `r - m` groups, and the groups are disjoint. ∎
 
-Values that enough groups allow are followed one by one, each as a problem with one unknown less. The others are skipped with their bound. If the best law has fewer exceptions than every bound and every other law compared, it is the only best one. If all bounds exceed the budget and nothing was found, no law on the step is within the budget. At most 64 values and 512 smaller problems are followed. Beyond that the answer is `Withheld` or `Incomplete`.
+Values that enough groups allow are followed one by one, each as a problem with one unknown less. The others are skipped with their bound. If the best law has fewer exceptions than every bound and every other law compared, it is the only best one. If all bounds exceed the budget and nothing was found, no law on the step is within the budget. At most 64 values are followed at a time, and at most 512 problems with one unknown in all. Beyond that the answer is `Withheld` or `Incomplete`.
 
 **4. What a unique answer identifies.** If a law on the step produced the rows and fewer than `n - rival_bound` of them were then altered in any way, it is the reported law. Its exceptions are the only smallest set of rows whose removal leaves rows that agree with a common law on the step.
 

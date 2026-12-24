@@ -163,4 +163,5 @@ The table list and the scoring programs are not public yet, so these figures can
 - Unique decoding: S. Gao, [A new algorithm for decoding Reed-Solomon codes](https://www.math.clemson.edu/~sgao/papers/RS.pdf), 2003.
 - Interpolation with wrong values: M. Comer, E. Kaltofen and C. Pernet, [Sparse polynomial interpolation and Berlekamp/Massey algorithms that correct outlier errors in input values](https://doi.org/10.1145/2442829.2442852), 2012.
 - Exact fits in robust regression: P. Rousseeuw and A. Leroy, [Robust Regression and Outlier Detection](https://doi.org/10.1002/0471725382), 1987.
+- Fractions from their residues: P. Wang, M. Guy and J. Davenport, [P-adic reconstruction of rational numbers](https://doi.org/10.1145/1089292.1089293), 1982.
 - RANSAC: M. Fischler and R. Bolles, [Random sample consensus](https://doi.org/10.1145/358669.358692), 1981.

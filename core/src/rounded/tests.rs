@@ -364,6 +364,55 @@ fn a_percentage_is_found_with_the_row_that_breaks_it() {
 }
 
 #[test]
+fn ties_can_go_on_beyond_the_two_reported_laws() {
+    // An input that was rounded to zero allows every weight that is large
+    // enough, so no tied law is the outermost one.
+    let family = Family {
+        divided: false,
+        rounding: Rounding::Everywhere,
+        ..PERCENT
+    };
+    let rows = [ratio(0, 0, 3); 3];
+    let Outcome::Ambiguous {
+        first,
+        second,
+        agreement: 3,
+        maximal: true,
+    } = infer(family, &rows, 0, &mut [0; 6]).unwrap().outcome
+    else {
+        panic!("many weights agree with every row")
+    };
+    for by in [0, 1, 1_000_000] {
+        for (mut law, outward) in [(first, -by), (second, by)] {
+            law.multiples[0] += outward;
+            assert_eq!(law.exceptions(&rows).count(), 0);
+        }
+    }
+}
+
+#[test]
+fn a_unique_law_stays_unique_on_whole_multiples_of_its_step() {
+    // Four rows follow the weight 2 and five follow 4/3.
+    let rows: Vec<_> = (1..=9)
+        .map(|i| ratio(12 * i, 0, if i < 5 { 24 * i } else { 16 * i }))
+        .collect();
+    let weight = |step| {
+        let family = Family {
+            divided: false,
+            step,
+            ..PERCENT
+        };
+        match infer(family, &rows, 5, &mut [0; 18]).unwrap().outcome {
+            Outcome::Unique(fit) => fit.law.weight(0).unwrap(),
+            other => panic!("step {step:?} gave {other:?}"),
+        }
+    };
+    assert_eq!([(1, 2), (1, 1), (2, 1)].map(weight), [(2, 1); 3]);
+    // This step is coarser than 1/2 and contains 2, but also a better weight.
+    assert_eq!(weight((2, 3)), (4, 3));
+}
+
+#[test]
 fn stated_laws_follow_their_rounding_rule() {
     // Published values that agree with -5/2, -7/4, 0, 1/3 and 5/2.
     let published = |rounding, value: (i128, i128)| -> Vec<i128> {
@@ -425,6 +474,16 @@ fn values_that_exceed_the_arithmetic_are_refused() {
     let result = infer(sum, &rows, 1, &mut scratch).unwrap();
     assert_eq!(result.outcome, Outcome::Incomplete);
     assert!(result.evidence.unresolved > 0);
+    // A row can be counted although the law found cannot be evaluated on it.
+    // It is then named as an error and not left out.
+    let mut rows = [1, 2, 3, 4, 5].map(|x| ratio(x, 1, 1_000 * x));
+    rows[4] = ratio(1 << 120, 1, 0);
+    let Outcome::Unique(fit) = infer(PERCENT, &rows, 1, &mut scratch).unwrap().outcome else {
+        panic!("one unusable row hid the weight")
+    };
+    assert_eq!((fit.law.multiples[0], fit.exceptions), (1_000, 1));
+    let named: Vec<_> = fit.law.exceptions(&rows).collect();
+    assert_eq!(named, [Err(Refusal::Overflow)]);
     // Twice this weight is the least i128, which has no absolute value.
     let law = Law {
         family: Family {

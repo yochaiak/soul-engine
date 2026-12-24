@@ -15,7 +15,7 @@ Anyone can offer evidence. Distinguish replay of a recorded case from independen
 
 ## A small, public queue
 
-Both public repositories share one maintainer calendar. Unreviewed reports carry no delivery promise. The founder labels an item **Needs evidence** with one missing detail, **Confirmed** with a reproducer, **Selected** with a next action, or **Resolved** with a version, correction or reason. Keep at most two substantive items selected across the projects.
+The public repositories share one maintainer calendar. Unreviewed reports carry no delivery promise. The founder labels an item **Needs evidence** with one missing detail, **Confirmed** with a reproducer, **Selected** with a next action, or **Resolved** with a version, correction or reason. Keep at most two substantive items selected across the projects.
 
 Private safety reports interrupt normal review. Prioritize incorrect verified answers, lost work and contested evidence before routine installation trouble and feature ideas. Close incomplete ordinary reports after two review rounds with a reason to reopen. Never close security reports, data loss or scientific objections automatically because of age.
 

@@ -1,6 +1,6 @@
 # Load the published Engine Wasm from JavaScript
 
-Use the `soul_wasm.wasm` asset from [Engine 0.4.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.4.0). Its bytes are the same in every release since 0.1.0. Verify it against the published checksum first. With the file already on disk, run this from the Engine source directory:
+Use the `soul_wasm.wasm` asset from [Engine 0.5.0](https://github.com/yochaiak/soul-engine/releases/tag/v0.5.0). Its bytes are the same in every release since 0.1.0. Verify it against the published checksum first. With the file already on disk, run this from the Engine source directory:
 
 ```sh
 node examples/legacy-wasm/demo.mjs /path/to/soul_wasm.wasm

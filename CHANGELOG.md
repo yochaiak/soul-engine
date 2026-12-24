@@ -2,7 +2,7 @@
 
 What changed for people who use SOUL Engine. Every [release page](https://github.com/yochaiak/soul-engine/releases) names its exact source commit, files and checks. [Compatibility](COMPATIBILITY.md) explains how to upgrade and go back.
 
-## 0.5.0 · Candidate, not published
+## 0.5.0 · 24 December 2026
 
 **Added**
 
